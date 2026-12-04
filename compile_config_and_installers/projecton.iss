@@ -2,7 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "ProjectOn"
-#define MyAppVersion "1.11.2"
+#define MyAppVersion "1.11.3"
 #define MyAppPublisher "Wilson's Widgets"
 #define MyAppExeName "ProjectOn.exe"
 #define MyAppAssocName MyAppName + " File"
@@ -46,7 +46,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#BaseLocation}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BaseLocation}\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#BaseLocation}\_internal\README.html"; DestDir: "{app}\_internal"; Flags: isreadme
+Source: "{#BaseLocation}\_internal\README.html"; DestDir: "{app}\_internal"; Flags: isreadme ignoreversion
 Source: "{#BaseLocation}\_internal\resources\defaults\data\*"; DestDir: "{userappdata}\ProjectOn\data\"; Flags: createallsubdirs recursesubdirs onlyifdoesntexist uninsneveruninstall
 Source: "{#BaseLocation}\_internal\resources\defaults\localConfig.json"; DestDir: "{userappdata}\ProjectOn\"; Flags: onlyifdoesntexist uninsneveruninstall
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files

@@ -1,12 +1,13 @@
 import os
 import re
 import shutil
+from bisect import bisect_left
 from os.path import exists
 from threading import Thread
 from xml.etree import ElementTree
 
-from PyQt5.QtCore import Qt, QSize, QPoint, QTimer
-from PyQt5.QtGui import QPixmap, QIcon, QFont, QPainter, QBrush, QColor, QPen, QImage, QMovie
+from PyQt5.QtCore import Qt, QSize, QPoint
+from PyQt5.QtGui import QPixmap, QIcon, QFont, QPainter, QBrush, QColor, QImage
 from PyQt5.QtWidgets import QTabWidget, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPushButton, \
     QListWidgetItem, QComboBox, QTextEdit, QAbstractItemView, QDialog, QFileDialog, QMessageBox, \
     QApplication, QTreeWidgetItem, QTreeWidgetItemIterator
@@ -503,100 +504,190 @@ class MediaWidget(QTabWidget):
 
     def song_search(self):
         """
-        Method that retrieves the current text in the song widget's search_line_edit and shows/hides songs that do or
-        don't contain the text. Results are weighted according to whether the full text is found first in the song
-        title, then if the full text is found in the lyrics, then if any of the search words are found in the title or
-        lyrics. Sorting within the QTreeWidget is enabled by adding the weight plus '|' in front of the hidden text
-        of the QTreeWidgetItem.
+        Method that retrieves the current text in the song widget's search_line_edit and shows/hides songs that match
+        it. Every search word has to be found in a song for that song to be shown, which keeps unrelated songs out of
+        the results. Quoted text is searched for as an exact phrase (i.e. "amazing grace").
+
+        Results are ranked by where the text was found: whole words in the title rank highest, followed by words the
+        title begins with, titles containing the text, whole words in the lyrics, words the lyrics begin with, and
+        finally partial lyric matches. The ranking is handed to the QTreeWidget's custom_sort() so that the best
+        matches bubble to the top.
         """
-        search_string = self.search_line_edit.text().strip().lower()
+        search_string = self.search_line_edit.text().strip()
         if len(search_string) == 0:
-            self.search_line_edit.clear()
-            self.song_list.custom_sort()
+            if len(self.search_line_edit.text()) > 0:
+                self.search_line_edit.clear()
+            self.clear_song_search()
             return
 
-        search_terms = []
-        if '"' in search_string:
-            quoted_strings = re.findall(r'(?<=")(.*?)(?=")', search_string)
-            if len(quoted_strings) == 0:
-                search_string = search_string.replace('"', '')
-                search_terms = search_string.split(' ')
-        else:
-            search_terms = search_string.split(' ')
+        search_terms = self.get_song_search_terms(search_string)
+        if len(search_terms) == 0:
+            self.clear_song_search()
+            return
+
+        # the index is built in a background thread, so build it here if the user types before it is ready
+        if len(self.song_list_items) == 0:
+            self.build_song_search_index()
+
+        song_scores = {}
+        for song in self.song_list_items:
+            score = 0
+            for term in search_terms:
+                term_score = self.score_song_match(song, term)
+                if term_score == 0:
+                    # every term has to be found, otherwise the song is not a match
+                    score = 0
+                    break
+                score += term_score
+            if score > 0:
+                song_scores[song['title']] = score
+
+        # sort by how well the song matches, using the title to break ties so the order never changes between searches
+        sorted_songs = sorted(song_scores.items(), key=lambda song: (-song[1], song[0].lower()))
 
         show_list_rankings = {}
-        # first, search for the full search term in titles
-        for i in range(len(self.song_list_items)):
-            data = self.song_list_items[i]
-            if search_string.replace('"', '') in data['stripped_title'].lower() and data['title'] not in show_list_rankings.keys():
-                print(f'adding title: {data['title']}')
-                show_list_rankings[data['title']] = 1000 + i
+        for rank, (title, score) in enumerate(sorted_songs):
+            show_list_rankings[title] = f'{1000 + rank:06d}'
 
-        # then, search for the full search term in texts
-        for i in range(len(self.song_list_items)):
-            data = self.song_list_items[i]
-            if search_string.replace('"', '') in data['text'].lower() and data['title'] not in show_list_rankings.keys():
-                print(f'adding title: {data['title']}')
-                show_list_rankings[data['title']] = 2000 + i
-
-        # now, search for each search term in the titles
-        for word in search_terms:
-            for i in range(len(self.song_list_items)):
-                data = self.song_list_items[i]
-                if word in data['stripped_title'].lower() and data['title'] not in show_list_rankings.keys():
-                    show_list_rankings[data['title']] = 3000 + i
-
-        # finally, search for each search term in the texts
-        for word in search_terms:
-            for i in range(len(self.song_list_items)):
-                data = self.song_list_items[i]
-                if word in data['text'].lower() and data['title'] not in show_list_rankings.keys():
-                    show_list_rankings[data['title']] = 4000 + i
-
-        # hide whichever items aren't in the list of titles
-        all_titles = show_list_rankings.keys()
+        # hide whichever items aren't in the list of titles, and hide folders that have no matching songs
         folder_counter = 0
         for i in range(self.song_list.topLevelItemCount()):
             item = self.song_list.topLevelItem(i)
-            if item.data(0, Qt.ItemDataRole.UserRole)['type'] == 'folder':
-                item.setHidden(False)
+            item_data = item.data(0, Qt.ItemDataRole.UserRole)
+            if item_data['type'] == 'folder':
                 found_in_folder = False
                 for j in range(item.childCount()):
-                    title = item.child(j).data(0, Qt.ItemDataRole.UserRole)['title']
-                    if title in all_titles:
-                        found_in_folder = True
-                        item.setExpanded(True)
-                        if '|' in item.text(0):
-                            item.setText(0, item.text(0).split('|')[1])
-                        item.setText(0, f'{folder_counter}|{item.text(0)}')
-                        folder_counter += 1
-
-                        item.child(j).setHidden(False)
-                        if '|' in title:
-                            title = title.split('|')[1]
-                        item.child(j).setText(0, f'{show_list_rankings[title]}|{title.lower()}')
-                    else:
-                        item.child(j).setHidden(True)
-                        if '|' in item.text(0):
-                            item.setText(0, item.text(0).split('|')[1])
-                        if '|' in title:
-                            item.child(j).setData(0, Qt.ItemDataRole.DisplayRole, title.split('|')[1])
-                if not found_in_folder:
-                    item.setHidden(True)
-                    if '|' in item.text(0):
-                        item.setText(0, item.text(0).split('|')[1])
+                    child_title = item.child(j).data(0, Qt.ItemDataRole.UserRole)['title']
+                    child_found = child_title in show_list_rankings
+                    item.child(j).setHidden(not child_found)
+                    found_in_folder = found_in_folder or child_found
+                item.setHidden(not found_in_folder)
+                item.setExpanded(found_in_folder)
+                if found_in_folder:
+                    # folders are ranked ahead of songs, in the order they appear in the list of folders
+                    show_list_rankings[item_data['title']] = f'{folder_counter:06d}'
+                    folder_counter += 1
             else:
-                title = item.data(0, Qt.ItemDataRole.UserRole)['title']
-                if title in all_titles:
-                    item.setHidden(False)
-                    if '|' in title:
-                        title = title.split('|')[1]
-                    item.setText(0, f'{show_list_rankings[title]}|{title.lower()}')
-                else:
-                    item.setHidden(True)
-                    if '|' in title:
-                        item.setText(0, title)
+                item.setHidden(item_data['title'] not in show_list_rankings)
+
         self.song_list.custom_sort(show_list_rankings)
+
+    def clear_song_search(self):
+        """
+        Removes any hiding/sorting the song search applied so that every song and folder is shown again.
+        """
+        for i in range(self.song_list.topLevelItemCount()):
+            item = self.song_list.topLevelItem(i)
+            item.setHidden(False)
+            for j in range(item.childCount()):
+                item.child(j).setHidden(False)
+        self.song_list.custom_sort()
+
+    @staticmethod
+    def get_song_search_terms(search_string: str) -> list:
+        """
+        Turns the text of the search line edit into the list of terms to search for. Quoted text is kept together as
+        a single phrase, and the rest of the text is split on whitespace.
+        :param str search_string: The current text of the search line edit
+        :return list: The cleaned terms to search for
+        """
+        search_terms = []
+        for phrase in re.findall(r'"([^"]+)"', search_string):
+            clean_phrase = MediaWidget.clean_search_text(phrase)
+            if len(clean_phrase) > 0 and clean_phrase not in search_terms:
+                search_terms.append(clean_phrase)
+
+        unquoted_text = re.sub(r'"[^"]*"', ' ', search_string).replace('"', ' ')
+        for word in MediaWidget.clean_search_text(unquoted_text).split(' '):
+            if len(word) > 0 and word not in search_terms:
+                search_terms.append(word)
+
+        return search_terms
+
+    @staticmethod
+    def clean_search_text(text: str) -> str:
+        """
+        Normalizes a song's title or lyrics for searching. The text is lowercased, html tags, html entities, and song
+        segment markers (i.e. [v1] or [Verse 1]) are removed, and punctuation becomes whitespace so that searches
+        line up with whole words.
+        :param str text: The text to clean
+        :return str: The cleaned text
+        """
+        if not text:
+            return ''
+        text = text.lower().replace('\u2019', "'").replace('\u2018', "'")
+        text = re.sub(r'<[^>]*>', ' ', text)
+        text = re.sub(r'\[[^\]]*\]', ' ', text)
+        text = re.sub(r'&[a-z]+;', ' ', text)
+        text = re.sub(r"[^\w'\s]", ' ', text)
+        return ' '.join(text.split())
+
+    @staticmethod
+    def get_search_words(clean_text: str) -> list:
+        """
+        Creates a sorted list of the words in cleaned text, which allows fast whole-word and word-prefix lookups.
+        :param str clean_text: Text returned by clean_search_text()
+        :return list: The sorted words of the text
+        """
+        words = [word.strip("'") for word in clean_text.split(' ')]
+        return sorted(word for word in words if len(word) > 0)
+
+    @staticmethod
+    def match_search_words(sorted_words: list, term: str) -> int:
+        """
+        Checks a search term against a sorted list of a song's words.
+        :param list sorted_words: The sorted words of a song's title or lyrics
+        :param str term: The term to look for
+        :return int: 2 if the term is a whole word, 1 if it is the beginning of a word, 0 if it is neither
+        """
+        if len(sorted_words) == 0:
+            return 0
+        index = bisect_left(sorted_words, term)
+        if index >= len(sorted_words):
+            return 0
+        if sorted_words[index] == term:
+            return 2
+        if sorted_words[index].startswith(term):
+            return 1
+        return 0
+
+    @staticmethod
+    def score_song_match(song: dict, term: str) -> int:
+        """
+        Scores how well a song matches a single search term. A score of 0 means the song does not match the term at
+        all, and song_search() then leaves the song out of the results.
+        :param dict song: An entry from song_list_items
+        :param str term: A single cleaned search term or quoted phrase
+        :return int: How well the term matches the song
+        """
+        # phrases are only useful as an exact string of words in the title or lyrics
+        if ' ' in term:
+            if re.search(rf'\b{re.escape(term)}\b', song['clean_title']):
+                return 120
+            if re.search(rf'\b{re.escape(term)}\b', song['clean_lyrics']):
+                return 45
+            return 0
+
+        title_match = MediaWidget.match_search_words(song['title_words'], term)
+        if title_match == 2:
+            return 100
+        if title_match == 1 and len(term) > 1:
+            return 80
+        if len(term) > 2 and term in song['clean_title']:
+            return 60
+
+        # single character searches are too vague to look for in the lyrics
+        if len(term) < 2:
+            return 0
+
+        lyrics_match = MediaWidget.match_search_words(song['lyrics_words'], term)
+        if lyrics_match == 2:
+            return 40
+        if lyrics_match == 1 and len(term) > 2:
+            return 25
+        if len(term) > 2 and term in song['clean_lyrics']:
+            return 10
+        return 0
 
     def populate_song_list(self):
         """
@@ -665,33 +756,32 @@ class MediaWidget(QTabWidget):
         self.gui.parse_finished_signal.emit()
 
     def build_song_search_index(self):
-        punctuation = ['"', '\'', '`', '(', ')', ':', ';', '?', '!', '.', ',', '-', '*', '#']
-        self.song_list_items = []
+        """
+        Builds the data song_search() uses for every song in the song widget's QTreeWidget. Titles and lyrics are
+        cleaned once here so that searching doesn't have to redo that work on every keystroke.
+        """
+        song_list_items = []
+
+        def add_song(song_data: dict):
+            clean_title = self.clean_search_text(song_data.get('title', ''))
+            clean_lyrics = self.clean_search_text(song_data.get('text', ''))
+            song_list_items.append({
+                'title': song_data.get('title', ''),
+                'clean_title': clean_title,
+                'clean_lyrics': clean_lyrics,
+                'title_words': self.get_search_words(clean_title),
+                'lyrics_words': self.get_search_words(clean_lyrics)
+            })
+
         for i in range(self.song_list.topLevelItemCount()):
             item = self.song_list.topLevelItem(i)
             if item.data(0, Qt.ItemDataRole.UserRole)['type'] == 'folder':
                 for j in range(item.childCount()):
-                    title = item.child(j).data(0, Qt.ItemDataRole.UserRole)['title']
-                    text = item.child(j).data(0, Qt.ItemDataRole.UserRole)['text']
-                    stripped_title = title
-                    for punct in punctuation:
-                        stripped_title = title.replace(punct, '')
-                        text = text.replace(punct, '')
-                        text = re.sub(r'\[.*?]', '', text)
-                        text = re.sub(f'<.*?>', ' ', text)
-                        text = re.sub(r'\s+', ' ', text)
-                    self.song_list_items.append({'title': title, 'stripped_title': stripped_title, 'text': text})
+                    add_song(item.child(j).data(0, Qt.ItemDataRole.UserRole))
             else:
-                title = item.data(0, Qt.ItemDataRole.UserRole)['title']
-                text = item.data(0, Qt.ItemDataRole.UserRole)['text']
-                stripped_title = title
-                for punct in punctuation:
-                    stripped_title = title.replace(punct, '')
-                    text = text.replace(punct, '')
-                    text = re.sub(r'\[.*?]', '', text)
-                    text = re.sub(f'<.*?>', ' ', text)
-                    text = re.sub(r'\s+', ' ', text)
-                self.song_list_items.append({'title': title, 'stripped_title': stripped_title, 'text': text})
+                add_song(item.data(0, Qt.ItemDataRole.UserRole))
+
+        self.song_list_items = song_list_items
 
     def populate_custom_list(self):
         """

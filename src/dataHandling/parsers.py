@@ -1,10 +1,8 @@
 import re
 
-from PyQt5.QtCore import QRect, Qt
-from PyQt5.QtGui import QFont, QColor, QImage, QPainter
+from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import QMessageBox
-
-from dataHandling.declarations import SLIDE_DATA_DEFAULTS
 
 
 def parse_song_data(display_widget, settings: dict, song_data: dict):
