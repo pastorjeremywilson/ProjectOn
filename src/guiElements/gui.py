@@ -8,11 +8,10 @@ import tempfile
 import time
 from datetime import datetime
 from os.path import exists
-from threading import Thread
 
 import requests
 from PyQt5.QtCore import Qt, pyqtSignal, QObject, QRect, QByteArray, QBuffer, QIODevice, QSize, QTimer, QThread
-from PyQt5.QtGui import QFont, QPixmap, QIcon, QKeySequence, QTextDocument, QScreen, QPainter, QMovie
+from PyQt5.QtGui import QFont, QPixmap, QIcon, QKeySequence, QTextDocument, QScreen, QMovie
 from PyQt5.QtMultimedia import QMediaPlayer
 from PyQt5.QtMultimediaWidgets import QGraphicsVideoItem
 from PyQt5.QtWebEngineWidgets import QWebEnginePage, QWebEngineProfile
@@ -88,6 +87,7 @@ class GUI(QObject):
     current_display_background_color = None
     changes = False
     web_engine_page = None
+    screens_configured = False
 
     live_from_remote_signal = pyqtSignal(int)
     live_slide_from_remote_signal = pyqtSignal(int)
@@ -117,29 +117,13 @@ class GUI(QObject):
 
         self.main.update_status_signal.emit('Creating GUI: Configuring Screens', 'status')
 
-        # check number of screens, set the primary to the app's primary screen and the secondary to the same if only one
-        self.screens = self.main.app.screens()
-        if len(self.screens) > 1:
-            self.primary_screen = self.main.app.primaryScreen()
-            for screen in self.screens:
-                if screen != self.primary_screen:
-                    self.secondary_screen = screen
+        # resolve the screen for the GUI and the screen for the display widget from the current screen layout
+        self.primary_screen, self.secondary_screen = self.resolve_screens()
 
-            if self.main.debug:
-                self.main.logger.debug(f'primary screen: {self.primary_screen.name()}, secondary screen: {self.secondary_screen.name()}')
-        else:
-            self.primary_screen = self.main.app.primaryScreen()
-            self.secondary_screen = self.main.app.primaryScreen()
-
-        # if settings exist, set the secondary screen (the display screen) to the one in the settings
-        if self.main.debug:
-            self.main.logger.debug(f'selected screen name: {self.main.settings['selected_screen_name']}')
-        if len(self.main.settings) > 0 and len(self.main.settings["selected_screen_name"].strip()) > 0:
-            for screen in self.screens:
-                if screen.name() == self.main.settings['selected_screen_name']:
-                    self.secondary_screen = screen
-                else:
-                    self.primary_screen = screen
+        # watch for screen changes so the windows are repositioned if a monitor is added, removed or made primary
+        self.main.app.screenAdded.connect(self.screen_layout_changed)
+        self.main.app.screenRemoved.connect(self.screen_layout_changed)
+        self.main.app.primaryScreenChanged.connect(self.screen_layout_changed)
 
         display_geometry = self.primary_screen.geometry()
         if display_geometry.width() < 1920:
@@ -201,13 +185,8 @@ class GUI(QObject):
         if len(self.main.settings) > 0:
             self.apply_settings()
 
-        self.position_screens(self.primary_screen, self.secondary_screen)
-
-        self.main_window.show()
-        if self.primary_screen == self.secondary_screen:
-            self.display_widget_container.hide()
-        else:
-            self.display_widget_container.show()
+        self.position_screens()
+        self.screens_configured = True
 
         self.check_update()
 
@@ -1329,47 +1308,183 @@ class GUI(QObject):
 
         self.changes = False
 
-    def position_screens(self, primary_screen: QScreen, secondary_screen: QScreen):
+    def resolve_screens(self, display_screen_name: str | None = None) -> tuple[QScreen, QScreen]:
         """
-        Correctly sizes and positions the GUI and display widgets according to the screen layout
-        :param primary_screen: The main screen from the settings or from discovery
-        :param secondary_screen: The second screen if it exists, the main screen if not
+        Resolves the screen for the GUI and the screen for the display widget from the current screen layout. The
+        screen list is queried on every call because monitors can be added, removed or re-enumerated under new
+        names between runs, which would otherwise leave the program working with a stale screen or a stale name.
+        :param display_screen_name: The name of the screen for the display widget; defaults to the saved setting
+        :return: A tuple of (screen for the GUI, screen for the display widget)
+        """
+        if display_screen_name is None:
+            display_screen_name = self.main.settings.get('selected_screen_name') or ''
+        display_screen_name = display_screen_name.strip()
+
+        screens = self.main.app.screens()
+        os_primary_screen = self.main.app.primaryScreen()
+
+        display_screen = None
+        if len(display_screen_name) > 0:
+            for screen in screens:
+                if screen.name() == display_screen_name:
+                    display_screen = screen
+                    break
+
+        # the saved screen isn't connected (or its name changed), so use the first screen that isn't the OS primary
+        if display_screen is None:
+            for screen in screens:
+                if screen != os_primary_screen:
+                    display_screen = screen
+                    break
+
+        if display_screen is None:
+            display_screen = os_primary_screen
+
+        # the GUI only moves off the OS primary screen if the display widget is set to that primary screen
+        gui_screen = os_primary_screen
+        if display_screen == os_primary_screen:
+            for screen in screens:
+                if screen != os_primary_screen:
+                    gui_screen = screen
+                    break
+
+        return gui_screen, display_screen
+
+    def screen_layout_changed(self, _screen: QScreen | None = None):
+        """
+        Re-resolves and re-applies the screen placement when a monitor is added or removed, or when the OS primary
+        screen changes, so the windows aren't left on a monitor that no longer exists.
+        :param _screen: The screen signaled by QGuiApplication; unused
         :return:
         """
+        if not self.screens_configured:
+            return
+        self.position_screens()
+
+    def set_window_screen(self, window: QWidget, screen: QScreen):
+        """
+        Tells the platform which screen a window belongs to. A window that hasn't been shown yet is placed on the
+        screen Qt guesses from its default placement, which is what puts maximized and full screen windows on the
+        wrong monitor on some multi monitor setups.
+        :param window: The window to move to the screen
+        :param screen: The screen to move the window to
+        :return:
+        """
+        window_handle = window.windowHandle()
+        if window_handle and window_handle.screen() != screen:
+            window_handle.setScreen(screen)
+
+    def position_screens(self, primary_screen: QScreen | None = None, secondary_screen: QScreen | None = None):
+        """
+        Correctly sizes and positions the GUI and display widgets according to the screen layout
+        :param primary_screen: The screen for the GUI; resolved from the settings and the screen layout if not given
+        :param secondary_screen: The screen for the display widget; resolved the same way if not given
+        :return:
+        """
+        if primary_screen is None or secondary_screen is None:
+            primary_screen, secondary_screen = self.resolve_screens()
         self.primary_screen = primary_screen
         self.secondary_screen = secondary_screen
         if self.main.debug:
             self.main.logger.debug(f"primary screen: {primary_screen.name()}, secondary screen: {secondary_screen.name()}")
 
+        self.place_windows()
+
+        # re-assert the screens and window states once the event loop has run. Windows resolves the monitor of a
+        # maximized or full screen window from the window's rectangle at the moment the state is applied, so the
+        # first pass can still miss on a cold start while the display layout is being created
+        QTimer.singleShot(0, self.confirm_window_screens)
+
+    def display_has_own_screen(self) -> bool:
+        """
+        Whether the display widget has a monitor of its own. A second screen that mirrors the GUI screen (or a
+        second QScreen describing the same monitor) counts as no screen of its own, otherwise the display widget
+        would be full screened over top of the GUI.
+        :return: True if the display widget can be shown on its own screen
+        """
+        if self.primary_screen is self.secondary_screen or self.primary_screen == self.secondary_screen:
+            return False
+        if self.primary_screen.name() == self.secondary_screen.name():
+            return False
+        return self.primary_screen.geometry() != self.secondary_screen.geometry()
+
+    def place_windows(self):
+        """
+        Sizes and positions the GUI and display widgets for the screens set by position_screens. The geometry is
+        applied while the windows are still hidden and they are mapped already maximized or full screen, because
+        resizing or moving a window that is already visible and then asking the window manager to maximize it can
+        leave the frame (the title bar and window controls) outside the screen.
+        :return:
+        """
         gui_geometry = self.primary_screen.geometry()
         display_geometry = self.secondary_screen.geometry()
 
         if self.main.debug:
             self.main.logger.debug(f"gui geometry: {gui_geometry}, display geometry: {display_geometry}")
             self.main.logger.debug(f"gui geometry top-left {gui_geometry.topLeft()}, display geometry top-left: {display_geometry.topLeft()}")
+            self.main.logger.debug(
+                f"screens: {[(screen.name(), screen.geometry().getRect()) for screen in self.main.app.screens()]}")
+            self.main.logger.debug(
+                f"gui window frameless: {bool(self.main_window.windowFlags() & Qt.WindowType.FramelessWindowHint)}")
 
-        self.main_window.setGeometry(gui_geometry)
-        self.main_window.setWindowState(Qt.WindowState.WindowMaximized)
-        self.main_window.move(gui_geometry.topLeft())
+        if not self.main_window.isVisible():
+            # a window that is shown already maximized is decorated by the window manager when it is mapped; the
+            # geometry is only set when a second monitor is in use, so that a single monitor layout gets no
+            # geometry or screen calls at all
+            if self.display_has_own_screen():
+                self.main_window.setGeometry(gui_geometry)
+                self.main_window.move(gui_geometry.topLeft())
+            self.main_window.showMaximized()
+        else:
+            # the window is already on screen (a monitor was added or removed), so only tell the platform which
+            # screen it belongs to and re-assert the state; resizing a visible window would move its frame
+            self.set_window_screen(self.main_window, self.primary_screen)
+            self.main_window.showMaximized()
         self.main_window.raise_()
 
-        self.display_widget_container.setGeometry(display_geometry)
-        self.display_widget_container.setFixedSize(display_geometry.width(), display_geometry.height())
-        self.display_widget_container.setWindowState(Qt.WindowState.WindowFullScreen)
-        self.display_widget_container.move(display_geometry.topLeft())
-        self.display_widget_container.raise_()
-        self.display_widget.adjustSize()
+        if self.main.debug:
+            state = self.main_window.windowState()
+            self.main.logger.debug(
+                f"gui window visible: {self.main_window.isVisible()}, "
+                f"maximized: {bool(state & Qt.WindowState.WindowMaximized)}, "
+                f"fullscreen: {bool(state & Qt.WindowState.WindowFullScreen)}, "
+                f"frameless: {bool(self.main_window.windowFlags() & Qt.WindowType.FramelessWindowHint)}")
 
         # hide the display widget if there is only one screen; set the initial state of the screen buttons
         self.tool_bar.black_screen_button.setChecked(False)
         self.tool_bar.logo_screen_button.setChecked(True)
-        if self.primary_screen == self.secondary_screen:
+        if not self.display_has_own_screen():
+            if self.main.initial_startup:
+                # Show the display widget once to resolve its geometry for the previews
+                self.display_widget_container.show()
+
             self.display_widget_container.hide()
             self.tool_bar.hide_display_button.setChecked(True)
         else:
-            self.display_widget_container.show()
+            self.display_widget_container.setGeometry(display_geometry)
+            self.display_widget_container.setFixedSize(display_geometry.width(), display_geometry.height())
+            self.display_widget_container.move(display_geometry.topLeft())
+            self.display_widget_container.showFullScreen()
+            self.display_widget_container.raise_()
+            self.display_widget.adjustSize()
             self.tool_bar.hide_display_button.setChecked(False)
             self.display_widget.show_logo()
+
+    def confirm_window_screens(self):
+        """
+        Re-applies the screen and window state of the GUI and display windows without touching their geometry, for
+        the platforms that don't honour either when it is set while the window is being created.
+        :return:
+        """
+        self.set_window_screen(self.main_window, self.primary_screen)
+        if not self.main_window.windowState() & Qt.WindowState.WindowMaximized:
+            self.main_window.showMaximized()
+
+        if not self.display_has_own_screen():
+            return
+        self.set_window_screen(self.display_widget_container, self.secondary_screen)
+        if not self.display_widget_container.isFullScreen():
+            self.display_widget_container.showFullScreen()
 
     def show_server_alert(self):
         """

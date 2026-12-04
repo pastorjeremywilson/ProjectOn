@@ -1,6 +1,6 @@
 from PyQt5.QtCore import Qt, QMimeData
 from PyQt5.QtGui import QTextCursor, QFont, QTextCharFormat, QIcon, QKeyEvent, QFocusEvent
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QTextEdit, QListWidgetItem, QListWidget, \
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QTextEdit, QListWidget, \
     QMenu, QAction
 
 

@@ -1,21 +1,18 @@
-import json
 import os.path
 import re
-from os.path import exists
 from threading import Thread
 
 from PyQt5.QtCore import Qt, QSize, QPoint, QTimer
-from PyQt5.QtGui import QColor, QPixmap, QPainter, QBrush, QIcon, QTextCursor, QFont, QTextDocument, QDrag, \
+from PyQt5.QtGui import QColor, QPixmap, QPainter, QBrush, QIcon, QTextCursor, QTextDocument, QDrag, \
     QStandardItemModel, QStandardItem, QFontMetrics, QImage
 from PyQt5.QtWidgets import QDialog, QGridLayout, QLabel, QWidget, QHBoxLayout, QPushButton, QVBoxLayout, QLineEdit, \
     QMessageBox, QCheckBox, QRadioButton, QButtonGroup, QColorDialog, QFileDialog, QScrollArea, QListWidget, \
     QSpinBox, QComboBox, QListWidgetItem, QTextEdit, QGroupBox, QAbstractItemView, QStyledItemDelegate, QListView, \
-    QMenu, QAction, QTreeWidget, QTreeWidgetItem, QApplication
+    QMenu, QAction
 
 from dataHandling import parsers
 from dataHandling.databaseFunctions import get_audio_clip_names, save_audio, copy_image, save_song, get_song_titles, \
     get_custom_titles, save_custom
-from dataHandling.parsers import parse_song_data
 from guiElements.widgets.formattableTextEdit import FormattableTextEdit
 from guiElements.widgets.widgets import StandardItemWidget, PrintDialog, SimpleSplash, NewFontWidget
 
@@ -1764,7 +1761,7 @@ class EditWidget(QDialog):
         self.gui.status_signal.emit('stop_movie', '')
         QTimer.singleShot(5000, lambda: self.gui.status_signal.emit('hide_widget', ''))
 
-        thread = Thread(target=self.gui.media_widget.build_song_search_index())
+        thread = Thread(target=self.gui.media_widget.build_song_search_index)
         thread.start()
 
     def save_custom(self):

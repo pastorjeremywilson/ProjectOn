@@ -1,7 +1,7 @@
 """
 This file and all files contained within this distribution are parts of the ProjectOn worship projection software.
 
-ProjectOn v.1.11.2
+ProjectOn v.1.11.3
 Written by Jeremy G Wilson
 
 ProjectOn is free software: you can redistribute it and/or
@@ -40,7 +40,7 @@ from PyQt5.QtGui import QPixmap, QFont, QPainter, QBrush, QColor, QIcon
 from PyQt5.QtWidgets import QApplication, QLabel, QListWidgetItem, QWidget, QVBoxLayout, QFileDialog, QMessageBox, \
     QProgressBar, QHBoxLayout, QDialog, QLineEdit, QPushButton, QAction
 
-from dataHandling.declarations import DB_STRUCTURE, SLIDE_DATA_DEFAULTS
+from dataHandling.declarations import SLIDE_DATA_DEFAULTS
 from guiElements.gui import GUI
 from core.runnables import SaveSettings, ServerCheckTimer
 from guiElements.widgets.widgets import SimpleSplash, StandardItemWidget
@@ -85,7 +85,7 @@ class ProjectOn(QObject):
 
         self.debug = False
         sys.excepthook = log_unhandled_exception
-        self.version = 'v.1.11.2'
+        self.version = 'v.1.11.3'
 
         if sys.platform == 'win32':
             self.user_dir = os.path.expanduser('~') + '/AppData/Roaming/ProjectOn'

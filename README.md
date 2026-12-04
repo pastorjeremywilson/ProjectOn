@@ -16,21 +16,18 @@ tech-savvy volunteers. ProjectOn seeks to provide an easy to use,
 intuitive, and responsive experience when building and running the
 projection needs of a church service.
 
-# What's New in Version 1.11.2?
-A last-minute bug crept in where the songs/scripture readings were parsed and displayed wrong in the preview. This has
-been fixed. Other fixes from version 1.11.1 are:
-- Fixed inordinately long parse time when sending songs and bible verses to the preview
-- The "Countdown to service" bar is no attached to the main display window
-- Fixed custom slide containing no words noe being sent to preview
-- Fixed media player not stopping when changing slides
-- Fixed occasional problem parsing scripture that spans across chapters
-- Fixed display screen not positioning properly on dual-monitor setups
-- Fixed rare crash on exporting songs
+# What's New in Version 1.11.3?
+- Song search is more accurate: it only shows songs that match every word you type, so a search for "lord jesus" no
+  longer lists every song that mentions either word. Partial words still work ("amaz" finds "Amazing Grace"), text in
+  quotes searches for an exact phrase, and song folders only open when they contain a match
+- On a computer with two monitors, the main window and the display window now open on their own screens the first time.
+  Before, both could open on the display screen until the settings were saved. Connecting or unplugging a monitor while
+  ProjectOn is running now puts the windows back on the right screens too
 
 # Installation
 
 Currently, ProjectOn is available for the Microsoft Windows operating
-system only. Download the current ProjectOn installer (v.1.11.2) and run
+system only. Download the current ProjectOn installer (v.1.11.3) and run
 it on your computer.
 
 # Using ProjectOn

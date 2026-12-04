@@ -22,7 +22,7 @@ from PyQt5.QtWidgets import QListWidget, QLabel, QListWidgetItem, QComboBox, QLi
     QSpinBox, QRadioButton, QButtonGroup, QCheckBox, QColorDialog, QGraphicsRectItem, QDialog, QTextEdit, QPushButton, \
     QApplication, QFontComboBox, QGroupBox, QTimeEdit, QFileDialog, QStyledItemDelegate, QTreeWidget, \
     QTreeWidgetItem, QMenu, QAction, QStyleOptionViewItem, QProgressBar, QGraphicsView, \
-    QGraphicsScene, QStackedWidget, QGraphicsBlurEffect, QSizePolicy
+    QGraphicsScene, QStackedWidget, QGraphicsBlurEffect
 
 from core.runnables import SlideAutoPlay, TimedPreviewUpdate
 from dataHandling.databaseFunctions import get_audio_data, copy_image, save_song, save_custom, save_image, save_video, \
@@ -2087,8 +2087,6 @@ class NewFontWidget(QWidget):
         super().hideEvent(evt)
 
     def showEvent(self, evt):
-        self.previous_font_size = self.gui.main.settings[f'{self.slide_type}_font_size']
-        self.previous_font_face = self.gui.main.settings[f'{self.slide_type}_font_face']
         self.change_font_sample()
         super().showEvent(evt)
 
@@ -3421,9 +3419,9 @@ class IndexedSettingsWidget(QWidget):
                         button.setChecked(True)
                         screen_found = True
 
-                if not screen_found:
+                if not screen_found and self.gui.secondary_screen:
                     for button in self.screen_button_group.buttons():
-                        if 'primary' not in button.text():
+                        if button.objectName() == self.gui.secondary_screen.name():
                             button.setChecked(True)
 
                 button_found = False
@@ -3471,29 +3469,9 @@ class IndexedSettingsWidget(QWidget):
 
     def save(self):
         reposition_screens = False
-        primary_screen = None
-        secondary_screen = None
         if not self.screen_button_group.checkedButton().objectName() == self.gui.main.settings['selected_screen_name']:
             reposition_screens = True
-            screen_name = self.screen_button_group.checkedButton().objectName()
-
-            self.gui.main.settings['selected_screen_name'] = screen_name
-            primary_screen = None
-            secondary_screen = None
-
-            screens = self.gui.main.app.screens()
-
-            if len(self.gui.main.app.screens()) == 1:
-                primary_screen = screens[0]
-                secondary_screen = screens[0]
-            else:
-                for screen in screens:
-                    if screen.name() == screen_name:
-                        secondary_screen = screen
-                    else:
-                        primary_screen = screen
-
-            self.gui.main.logger.debug(f'primary screen: {primary_screen.name()}, secondary screen: {secondary_screen.name()}')
+            self.gui.main.settings['selected_screen_name'] = self.screen_button_group.checkedButton().objectName()
 
         if sys.platform == 'win32':
             self.gui.main.settings['force_software_rendering'] = self.software_checkbox.isChecked()
@@ -3565,7 +3543,7 @@ class IndexedSettingsWidget(QWidget):
         self.hide()
 
         if reposition_screens:
-            self.gui.position_screens(primary_screen, secondary_screen)
+            self.gui.position_screens()
 
     def cancel(self):
         self.hide()
