@@ -19,7 +19,7 @@ projection needs of a church service.
 # What's New in Version 1.11.3?
 - Song search is more accurate: it only shows songs that match every word you type, so a search for "lord jesus" no
   longer lists every song that mentions either word. Partial words still work ("amaz" finds "Amazing Grace"), text in
-  quotes searches for an exact phrase, and song folders only open when they contain a match
+  quotes searches for an exact phrase, and song folders only open when they contain a match 
 - On a computer with two monitors, the main window and the display window now open on their own screens the first time.
   Before, both could open on the display screen until the settings were saved. Connecting or unplugging a monitor while
   ProjectOn is running now puts the windows back on the right screens too
