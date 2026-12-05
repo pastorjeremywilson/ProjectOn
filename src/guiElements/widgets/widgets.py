@@ -443,8 +443,6 @@ class DisplayWidget(QStackedWidget):
             self.setCurrentWidget(self.lyric_widget)
 
             # start playing audio if this is a custom slide with audio, but only if audio isn't already playing
-            if item_data['type'] == 'custom':
-                print(f'DisplayWidget.change_display: audio_file: {item_data['audio_file']}, loop_audio: {item_data['loop_audio']}')
             if (item_data['type'] == 'custom'
                     and item_data['audio_file']
                     and len(item_data['audio_file']) > 0):
@@ -1151,7 +1149,7 @@ class LyricDisplayWidget(QWidget):
                 footer_text.append('\nCCLI License #: ' + self.gui.main.settings['ccli_num'])
         elif 'bible' in slide_data['type']:
             text = slide_data['parsed_text']
-            footer_text = [f'{slide_data['title']} ({slide_data['author']})']
+            footer_text = [f'{slide_data["title"]} ({slide_data["author"]})']
 
         # set the font
         (font, fill_color, use_shadow, shadow_color, shadow_offset, use_outline, outline_color,
@@ -1300,7 +1298,7 @@ class LyricDisplayWidget(QWidget):
             self.text = text
 
             # set the footer text
-            footer_text = [f'{slide_data['title']} ({slide_data['author']})']
+            footer_text = [f'{slide_data["title"]} ({slide_data["author"]})']
         elif slide_data['type'] == 'image':
             if exists(self.gui.main.image_dir + '/' + slide_data['title']):
                 background_pixmap = QPixmap(self.gui.main.image_dir + '/' + slide_data['title'])

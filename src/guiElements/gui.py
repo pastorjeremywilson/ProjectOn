@@ -119,6 +119,7 @@ class GUI(QObject):
 
         # resolve the screen for the GUI and the screen for the display widget from the current screen layout
         self.primary_screen, self.secondary_screen = self.resolve_screens()
+        print(f'primary_screen: {self.primary_screen.name()}, secondary_screen: {self.secondary_screen.name()}')
 
         # watch for screen changes so the windows are repositioned if a monitor is added, removed or made primary
         self.main.app.screenAdded.connect(self.screen_layout_changed)
@@ -1321,6 +1322,10 @@ class GUI(QObject):
         display_screen_name = display_screen_name.strip()
 
         screens = self.main.app.screens()
+        print('available screens:')
+        for screen in screens:
+            print(f'    {screen.name()}')
+
         os_primary_screen = self.main.app.primaryScreen()
 
         display_screen = None
@@ -1361,18 +1366,24 @@ class GUI(QObject):
             return
         self.position_screens()
 
-    def set_window_screen(self, window: QWidget, screen: QScreen):
+    def set_window_screen(self, window: QWidget, screen: QScreen) -> bool:
         """
-        Tells the platform which screen a window belongs to. A window that hasn't been shown yet is placed on the
-        screen Qt guesses from its default placement, which is what puts maximized and full screen windows on the
-        wrong monitor on some multi monitor setups.
+        Tells the platform which screen a window belongs to. The native window is created first if it doesn't exist
+        yet, because a widget that hasn't been shown has no QWindow to assign a screen to, and Qt then creates the
+        window on the primary screen. That is what puts maximized and full screen windows on the primary monitor on
+        a multi monitor setup no matter which geometry was set beforehand.
         :param window: The window to move to the screen
         :param screen: The screen to move the window to
-        :return:
+        :return: True if the window was assigned to a different screen
         """
+        if window.windowHandle() is None:
+            # create the platform window without showing it, so the screen can be set before the first ShowWindow
+            window.create()
         window_handle = window.windowHandle()
-        if window_handle and window_handle.screen() != screen:
+        if window_handle is not None and window_handle.screen() != screen:
             window_handle.setScreen(screen)
+            return True
+        return False
 
     def position_screens(self, primary_screen: QScreen | None = None, secondary_screen: QScreen | None = None):
         """
@@ -1418,6 +1429,8 @@ class GUI(QObject):
         """
         gui_geometry = self.primary_screen.geometry()
         display_geometry = self.secondary_screen.geometry()
+        print(f'gui will be placed at {gui_geometry}, display will be placed at {display_geometry}')
+        print(f'primary_screen.name(): {self.primary_screen.name()}, secondary_screen.name(): {self.secondary_screen.name()}')
 
         if self.main.debug:
             self.main.logger.debug(f"gui geometry: {gui_geometry}, display geometry: {display_geometry}")
@@ -1432,6 +1445,7 @@ class GUI(QObject):
             # geometry is only set when a second monitor is in use, so that a single monitor layout gets no
             # geometry or screen calls at all
             if self.display_has_own_screen():
+                self.set_window_screen(self.main_window, self.primary_screen)
                 self.main_window.setGeometry(gui_geometry)
                 self.main_window.move(gui_geometry.topLeft())
             self.main_window.showMaximized()
@@ -1461,6 +1475,10 @@ class GUI(QObject):
             self.display_widget_container.hide()
             self.tool_bar.hide_display_button.setChecked(True)
         else:
+            # the screen has to be assigned before the window is shown: Qt creates a new window on the primary
+            # screen, and assigning a screen to a window that already exists only re-parents it, it does not move a
+            # full screen window onto that monitor
+            self.set_window_screen(self.display_widget_container, self.secondary_screen)
             self.display_widget_container.setGeometry(display_geometry)
             self.display_widget_container.setFixedSize(display_geometry.width(), display_geometry.height())
             self.display_widget_container.move(display_geometry.topLeft())
@@ -1482,9 +1500,19 @@ class GUI(QObject):
 
         if not self.display_has_own_screen():
             return
-        self.set_window_screen(self.display_widget_container, self.secondary_screen)
+        if self.set_window_screen(self.display_widget_container, self.secondary_screen):
+            # re-assigning the screen of a window that already exists can reset its geometry
+            self.display_widget_container.setGeometry(self.secondary_screen.geometry())
         if not self.display_widget_container.isFullScreen():
             self.display_widget_container.showFullScreen()
+
+        # the screen the window actually ended up on, which is what tells the two cases apart when a report says
+        # the display window still opens on the primary monitor
+        if self.main.debug:
+            display_handle = self.display_widget_container.windowHandle()
+            self.main.logger.debug(
+                f"display window screen: {display_handle.screen().name() if display_handle else None}, "
+                f"display window geometry: {self.display_widget_container.geometry().getRect()}")
 
     def show_server_alert(self):
         """

@@ -714,7 +714,7 @@ class MediaWidget(QTabWidget):
         # then, add the songs to the list widget, putting them under their folder, if applicable
         for song_data in all_songs:
             if self.gui.main.initial_startup:
-                self.gui.main.update_status_signal.emit(f'Loading Songs - {song_data['title']}', 'info')
+                self.gui.main.update_status_signal.emit(f'Loading Songs - {song_data["title"]}', 'info')
 
             if not 'folder' in song_data.keys() or song_data['folder'].strip() == '':
                 self.song_list.add_item(song_data['title'], song_data, item_pixmap=pixmap)
@@ -836,7 +836,7 @@ class MediaWidget(QTabWidget):
         # then, add the image slides, putting them under their folder, if applicable
         for data in all_images:
             if self.gui.main.initial_startup:
-                self.gui.main.update_status_signal.emit(f'Loading Images - {data['title']}', 'info')
+                self.gui.main.update_status_signal.emit(f'Loading Images - {data["title"]}', 'info')
 
             data['use_footer'] = False
             pixmap = data['background'].scaledToHeight(20, Qt.TransformationMode.SmoothTransformation)
@@ -868,7 +868,7 @@ class MediaWidget(QTabWidget):
         # then, add the image slides, putting them under their folder, if applicable
         for data in all_videos:
             if self.gui.main.initial_startup:
-                self.gui.main.update_status_signal.emit(f'Loading Videos - {data['title']}', 'info')
+                self.gui.main.update_status_signal.emit(f'Loading Videos - {data["title"]}', 'info')
 
             pixmap = data['background'].scaledToHeight(20, Qt.TransformationMode.SmoothTransformation)
 
@@ -899,7 +899,7 @@ class MediaWidget(QTabWidget):
         # then, add the image slides, putting them under their folder, if applicable
         for data in all_web:
             if self.gui.main.initial_startup:
-                self.gui.main.update_status_signal.emit(f'Loading Websites - {data['title']}', 'info')
+                self.gui.main.update_status_signal.emit(f'Loading Websites - {data["title"]}', 'info')
 
             pixmap = QPixmap('resources/gui_icons/web_icon.svg')
             pixmap = pixmap.scaledToHeight(20, Qt.TransformationMode.SmoothTransformation)
