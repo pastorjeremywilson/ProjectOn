@@ -16,7 +16,10 @@ tech-savvy volunteers. ProjectOn seeks to provide an easy to use,
 intuitive, and responsive experience when building and running the
 projection needs of a church service.
 
-# What's New in Version 1.11.3?
+# What's New in Version 1.11.4?
+- Window placement was still problematic on some Windows machines with dual-monitor setups. Implemented more guards and fixes against the GUI and Display windows displaying on top of each other.
+
+Other fixes from version 1.11.3:
 - Song search is more accurate: it only shows songs that match every word you type, so a search for "lord jesus" no
   longer lists every song that mentions either word. Partial words still work ("amaz" finds "Amazing Grace"), text in
   quotes searches for an exact phrase, and song folders only open when they contain a match 
@@ -27,7 +30,7 @@ projection needs of a church service.
 # Installation
 
 Currently, ProjectOn is available for the Microsoft Windows operating
-system only. Download the current ProjectOn installer (v.1.11.3) and run
+system only. Download the current ProjectOn installer (v.1.11.4) and run
 it on your computer.
 
 # Using ProjectOn

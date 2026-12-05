@@ -2180,7 +2180,7 @@ class LyricDelegate(QStyledItemDelegate):
 
         model.setData(
             index,
-            f'{type.replace('[', '').replace(']', '')}\n\n{lyrics}',
+            f'{type.replace("[", "").replace("]", "")}\n\n{lyrics}',
             Qt.ItemDataRole.DisplayRole
         )
 
@@ -2209,7 +2209,7 @@ class LyricDelegate(QStyledItemDelegate):
 
     def sizeHint(self, option, index):
         data = index.data(Qt.ItemDataRole.UserRole)
-        label = QLabel(f'{data[0].replace('[', '').replace(']', '')}\n\n{data[1].replace('<br />', '\n')}')
+        label = QLabel(data[0].replace("[", "").replace("]", "") + '\n\n' + data[1].replace("<br />", "\n"))
         label.setFont(self.gui.standard_font)
         label.adjustSize()
 
