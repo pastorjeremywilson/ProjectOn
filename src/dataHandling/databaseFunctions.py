@@ -92,6 +92,8 @@ def get_all_songs(database: str) -> list[str] | int:
                         song[i])
             all_songs.append(data)
 
+        connection.close()
+
         return all_songs
     except Exception:
         error_log()
@@ -192,6 +194,8 @@ def get_all_videos(database) -> list | int:
             data['background'] = pixmap
 
             all_videos.append(data)
+
+        connection.close()
         return all_videos
     except Exception:
         error_log()
@@ -211,7 +215,6 @@ def get_all_web(database) -> list | int:
     try:
         connection, cursor = get_connection(database)
         results = cursor.execute('SELECT * FROM web').fetchall()
-        connection.close()
 
         for record in results:
             data = SLIDE_DATA_DEFAULTS.copy()
@@ -222,6 +225,7 @@ def get_all_web(database) -> list | int:
             data['use_footer'] = False
             all_web.append(data)
 
+        connection.close()
         return all_web
     except Exception:
         error_log()
@@ -274,7 +278,6 @@ def get_folders(database, slide_type: str) -> list[str] | int:
         else:
             connection.close()
             return 0
-        connection.close()
     except Exception:
         if connection:
             connection.close()
@@ -286,6 +289,7 @@ def get_folders(database, slide_type: str) -> list[str] | int:
         if len(folder_name) > 0:
             folders.add(folder_name)
 
+    connection.close()
     return list(folders)
 
 
@@ -434,6 +438,7 @@ def get_song_titles(database) -> list[str] | int:
         for item in data:
             song_titles.append(item[0])
 
+        connection.close()
         return song_titles
     except Exception:
         error_log()
@@ -456,6 +461,7 @@ def get_custom_titles(database) -> list[str] | int:
         for item in data:
             custom_titles.append(item[0])
 
+        connection.close()
         return custom_titles
     except Exception:
         if connection:
@@ -550,7 +556,6 @@ def save_image(database, data: dict, old_title: str | None = None) -> None | int
             connection.commit()
             connection.close()
         else:  # use INSERT INTO instead
-
             sql = (f'INSERT INTO imageThumbnails (filename, image, folder) VALUES ('
                    f'"{data["title"]}",'
                    f'?,'
@@ -612,6 +617,7 @@ def save_video(database: str, data: dict, old_title: str | None = None) -> int:
             cursor.execute(sql, (blob,))
             connection.commit()
             buffer.close()
+            connection.commit()
             connection.close()
         return 0
     except Exception:

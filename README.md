@@ -16,7 +16,7 @@ tech-savvy volunteers. ProjectOn seeks to provide an easy to use,
 intuitive, and responsive experience when building and running the
 projection needs of a church service.
 
-# What's New in Version 1.11.4?
+# What's New in Version 1.11.5?
 - Window placement was still problematic on some Windows machines with dual-monitor setups. Implemented more guards and fixes against the GUI and Display windows displaying on top of each other.
 
 Other fixes from version 1.11.3:
@@ -30,7 +30,7 @@ Other fixes from version 1.11.3:
 # Installation
 
 Currently, ProjectOn is available for the Microsoft Windows operating
-system only. Download the current ProjectOn installer (v.1.11.4) and run
+system only. Download the current ProjectOn installer (v.1.11.5) and run
 it on your computer.
 
 # Using ProjectOn
