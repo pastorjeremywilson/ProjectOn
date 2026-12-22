@@ -1,0 +1,460 @@
+
+Thu Apr 30 09:25:06 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    arguments did not match any overloaded call:
+  addItem(self, aitem: Optional[QListWidgetItem]): argument 1 has unexpected type 'QStandardItem'
+  addItem(self, label: Optional[str]): argument 1 has unexpected type 'QStandardItem'
+    file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\mediaWidget.py, line 1394 in edit_song, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 60 in __init__, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 1038 in populate_song_data
+Thu Apr 30 18:15:21 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'NoneType' object has no attribute 'hide'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\gui.py, line 2309 in display_black_screen
+Thu Apr 30 18:27:28 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'NoneType' object has no attribute 'data'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\gui.py, line 2342 in display_logo_screen
+Thu Apr 30 13:47:20 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 13:47:49 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2208 in setEditorData
+Thu Apr 30 13:48:00 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2208 in setEditorData
+Thu Apr 30 13:49:00 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 13:51:08 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2209 in setEditorData
+Thu Apr 30 13:52:23 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2209 in setEditorData
+Thu Apr 30 13:53:34 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2209 in setEditorData
+Thu Apr 30 14:00:28 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 14:00:34 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2209 in setEditorData
+Thu Apr 30 14:03:24 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 14:03:29 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2211 in setEditorData
+Thu Apr 30 14:12:03 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 14:17:05 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 14:17:19 2026:
+    UNHANDLED EXCEPTION
+    'UnboundLocalError'
+    cannot access local variable 'use_shade' where it is not associated with a value
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 766 in update_preview_widget
+Thu Apr 30 14:21:57 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 14:30:39 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 14:32:32 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 14:33:39 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 14:35:09 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 14:36:21 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 15:14:13 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 15:16:12 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 15:18:10 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 15:21:44 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 15:24:08 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 15:26:35 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 15:27:35 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Thu Apr 30 15:29:09 2026:
+    UNHANDLED EXCEPTION
+    'RuntimeError'
+    wrapped C/C++ object of type QLabel has been deleted
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\core\projectOn.py, line 147 in update_status_label
+Fri May  1 15:27:12 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 832 in ccli_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/songselectImport.py, line 29 in __init__, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/songselectImport.py, line 463 in download_finished
+Fri May  1 15:46:53 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    unsupported operand type(s) for +: 'builtin_function_or_method' and 'str'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 832 in ccli_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/songselectImport.py, line 29 in __init__, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/songselectImport.py, line 389 in download_finished
+Fri May  1 16:20:47 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    setColor(self, color: Union[QColor, Qt.GlobalColor]): argument 1 has unexpected type 'int'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 1294 in paintEvent
+Fri May  1 16:21:03 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    setColor(self, color: Union[QColor, Qt.GlobalColor]): argument 1 has unexpected type 'int'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 1294 in paintEvent
+Fri May  1 16:22:03 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    setColor(self, color: Union[QColor, Qt.GlobalColor]): argument 1 has unexpected type 'int'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 1294 in paintEvent
+Fri May  1 16:22:42 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'font_face'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1797 in change_display
+Fri May  1 16:23:31 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'song_font_family'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1810 in change_display
+Fri May  1 16:23:46 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'song_font_family'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1810 in change_display
+Fri May  1 16:24:48 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    setColor(self, color: Union[QColor, Qt.GlobalColor]): argument 1 has unexpected type 'int'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 1294 in paintEvent
+Fri May  1 16:30:34 2026:
+    UNHANDLED EXCEPTION
+    'NameError'
+    name 'outline_color' is not defined
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1838 in change_display
+Fri May  1 16:31:15 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    arguments did not match any overloaded call:
+  QColor(color: Qt.GlobalColor): argument 1 has unexpected type 'QColor'
+  QColor(rgb: int): argument 1 has unexpected type 'QColor'
+  QColor(rgba64: QRgba64): argument 1 has unexpected type 'QColor'
+  QColor(variant: Any): too many arguments
+  QColor(): too many arguments
+  QColor(r: int, g: int, b: int, alpha: int = 255): argument 1 has unexpected type 'QColor'
+  QColor(aname: Optional[str]): argument 1 has unexpected type 'QColor'
+  QColor(acolor: Union[QColor, Qt.GlobalColor]): too many arguments
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 1277 in paintEvent
+Fri May  1 16:32:33 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    setColor(self, color: Union[QColor, Qt.GlobalColor]): argument 1 has unexpected type 'int'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 1294 in paintEvent
+Fri May  1 16:34:20 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'shadow_color'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1794 in change_display
+Fri May  1 16:35:24 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    setColor(self, color: Union[QColor, Qt.GlobalColor]): argument 1 has unexpected type 'int'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 1294 in paintEvent
+Fri May  1 16:35:42 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    setColor(self, color: Union[QColor, Qt.GlobalColor]): argument 1 has unexpected type 'int'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 1294 in paintEvent
+Fri May  1 16:36:52 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'song_outline_color'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1799 in change_display
+Fri May  1 16:45:03 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'font_face'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1797 in change_display
+Fri May  1 19:32:28 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'EditWidget' object has no attribute 'background_line_edit'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/editWidget.py, line 505 in <lambda
+Fri May  1 19:34:22 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'QRadioButton' object has no attribute 'objectData'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 442 in paintEvent, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 494 in make_sample_background
+Fri May  1 19:37:14 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'QRadioButton' object has no attribute 'objectData'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 442 in paintEvent, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 494 in make_sample_background
+Fri May  1 19:43:44 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'custom_font_face'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1813 in change_display
+Fri May  1 19:48:02 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'image_font_face'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1815 in change_display
+Fri May  1 19:48:29 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'video_font_face'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1815 in change_display
+Fri May  1 19:48:34 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'web_font_face'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1815 in change_display
+Fri May  1 19:50:05 2026:
+    UNHANDLED EXCEPTION
+    'UnboundLocalError'
+    cannot access local variable 'font_color' where it is not associated with a value
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/previewWidget.py, line 63 in show_preview, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 1862 in change_display
+Fri May  1 20:33:35 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    string index out of range
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/mediaWidget.py, line 1097 in add_scripture_to_service, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 2346 in add_scripture_item, file /home/jeremy/Documents/Python Workspace/project_on/src/dataHandling/parsers.py, line 401 in parse_scripture_by_verse
+Fri May  1 20:36:06 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    string index out of range
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/mediaWidget.py, line 1097 in add_scripture_to_service, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 2346 in add_scripture_item, file /home/jeremy/Documents/Python Workspace/project_on/src/dataHandling/parsers.py, line 401 in parse_scripture_by_verse
+Fri May  1 20:55:00 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    arguments did not match any overloaded call:
+  boundingRect(self, rect: QRectF, flags: int, text: Optional[str]): not enough arguments
+  boundingRect(self, rect: QRect, flags: int, text: Optional[str]): not enough arguments
+  boundingRect(self, rectangle: QRectF, text: Optional[str], option: QTextOption = QTextOption()): not enough arguments
+  boundingRect(self, x: int, y: int, w: int, h: int, flags: int, text: Optional[str]): not enough arguments
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/mediaWidget.py, line 1097 in add_scripture_to_service, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 2346 in add_scripture_item, file /home/jeremy/Documents/Python Workspace/project_on/src/dataHandling/parsers.py, line 383 in parse_scripture_by_verse, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/widgets.py, line 1419 in calculate_painted_text
+Mon May  4 13:41:15 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    'str' object does not support item assignment
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 841 in open_lyrics_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 79 in do_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 297 in import_openlyrics
+Mon May  4 13:43:19 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'dict' object has no attribute 'decode'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 841 in open_lyrics_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 79 in do_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 289 in import_openlyrics
+Tue May  5 08:42:49 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    string index out of range
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/mediaWidget.py, line 1394 in edit_song, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/editWidget.py, line 60 in __init__, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/editWidget.py, line 1014 in populate_song_data
+Tue May  5 08:49:13 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    string index out of range
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/mediaWidget.py, line 1394 in edit_song, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/editWidget.py, line 60 in __init__, file /home/jeremy/Documents/Python Workspace/project_on/src/gui/widgets/editWidget.py, line 1014 in populate_song_data
+Tue May  5 09:46:39 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'str' object has no attribute 'is_digit'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 837 in chord_pro_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 78 in do_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 191 in import_chordpro
+Tue May  5 09:47:20 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'str' object has no attribute 'isDigit'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 837 in chord_pro_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 78 in do_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 191 in import_chordpro
+Tue May  5 09:48:10 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'list' object has no attribute 'strip'
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 837 in chord_pro_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 78 in do_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 194 in import_chordpro
+Tue May  5 10:18:19 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    replace expected at least 2 arguments, got 1
+    file /home/jeremy/Documents/Python Workspace/project_on/src/gui/gui.py, line 837 in chord_pro_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 79 in do_import, file /home/jeremy/Documents/Python Workspace/project_on/src/importExport/importers.py, line 219 in import_chordpro
+Tue May  5 13:41:02 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    information(parent: Optional[QWidget], title: Optional[str], text: Optional[str], buttons: Union[QMessageBox.StandardButtons, QMessageBox.StandardButton] = QMessageBox.Ok, defaultButton: QMessageBox.StandardButton = QMessageBox.NoButton): argument 1 has unexpected type 'GUI'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\importExport\openlyricsExport.py, line 191 in do_export
+Tue May  5 14:08:33 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    'font_color'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\previewWidget.py, line 63 in show_preview, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\gui.py, line 1797 in change_display, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\gui.py, line 2068 in get_font_color
+Tue May  5 14:18:01 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    GUI.get_font_color() missing 1 required positional argument: 'slide_type'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\previewWidget.py, line 63 in show_preview, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\gui.py, line 1817 in change_display
+Tue May  5 14:39:09 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    '[Tag 1]'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 1669 in print_lyrics
+Tue May  5 14:47:13 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    '[Tag 1]'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 1669 in print_lyrics
+Tue May  5 14:47:49 2026:
+    UNHANDLED EXCEPTION
+    'KeyError'
+    '[Tag 1]'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 1669 in print_lyrics
+Tue May  5 15:12:57 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'EditWidget' object has no attribute 'datas'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 1931 in save_custom, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 1764 in update_custom_data
+Tue May  5 15:35:42 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    FormattableTextEdit.__init__() missing 1 required positional argument: 'gui'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\mediaWidget.py, line 1394 in edit_song, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 54 in __init__, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 232 in init_components, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2230 in __init__
+Tue May  5 15:36:01 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    FormattableTextEdit.__init__() missing 1 required positional argument: 'gui'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\mediaWidget.py, line 1394 in edit_song, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 54 in __init__, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 232 in init_components, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2230 in __init__
+Tue May  5 15:36:40 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'str' object has no attribute 'red'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 834 in update_preview_widget
+Tue May  5 15:39:05 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'str' object has no attribute 'red'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 834 in update_preview_widget
+Tue May  5 15:40:38 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'FormattableTextEdit' object has no attribute 'setHtml'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2291 in setModelData
+Tue May  5 15:42:21 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'FormattableTextEdit' object has no attribute 'setHtml'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2291 in setModelData
+Tue May  5 15:43:08 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'FormattableTextEdit' object has no attribute 'toHtml'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 633 in toggle_lyrics
+Tue May  5 15:45:53 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'CustomTextEdit' object has no attribute 'get_simplified_text'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 2292 in setModelData
+Tue May  5 15:47:23 2026:
+    UNHANDLED EXCEPTION
+    'AttributeError'
+    'EditWidget' object has no attribute 'song_section_list_widget'
+    file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\formattableTextEdit.py, line 221 in keyPressEvent, file C:\Users\pasto\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 1629 in populate_tag_list
+Wed May  6 12:30:14 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    setValue(self, a0: int): argument 1 has unexpected type 'str'
+    file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\mediaWidget.py, line 1394 in edit_song, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 61 in __init__, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 1182 in populate_song_data
+Wed May  6 12:32:11 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    setValue(self, a0: int): argument 1 has unexpected type 'str'
+    file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\mediaWidget.py, line 1394 in edit_song, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 61 in __init__, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 1183 in populate_song_data
+Wed May  6 12:46:32 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    'str' object is not callable
+    file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\mediaWidget.py, line 1382 in current_item_changed, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\dataHandling\parsers.py, line 199 in parse_song_data
+Wed May  6 13:11:09 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    cannot unpack non-iterable int object
+    file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\core\projectOn.py, line 938 in load_service, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\gui.py, line 2367 in add_scripture_item, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\dataHandling\parsers.py, line 379 in parse_scripture_by_verse
+Wed May  6 13:20:38 2026:
+    UNHANDLED EXCEPTION
+    'NameError'
+    name 'lyric_widget_height' is not defined
+    file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\gui.py, line 535 in <lambda, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\core\projectOn.py, line 938 in load_service, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\gui\gui.py, line 2367 in add_scripture_item, file \\Lbcn\jeremy\Documents\Python Workspace\project_on\src\dataHandling\parsers.py, line 388 in parse_scripture_by_verse
+Wed May  6 18:54:33 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    '>' not supported between instances of 'QRectF' and 'int'
+    file \\lbcn.lan\jeremy\Documents\Python Workspace\project_on\src\gui\widgets\editWidget.py, line 854 in update_preview_widget

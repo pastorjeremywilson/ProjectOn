@@ -36,23 +36,6 @@ QWidget[objectName="item_widget"] {
     color: #e0e0e6;
 }
 
-/*-------------------- lyrics_list_widget --------------------*/
-QListView[objectName="lyrics_list_widget"]{
-    background: #303036;
-}
-QListView[objectName="lyrics_list_widget"]::item {
-    background: #404046;
-    color: #e0e0e6;
-}
-QListView[objectName="lyrics_list_widget"]::item:hover {
-    background: #26262c;
-    color: #e0e0e6;
-}
-QListView[objectName="lyrics_list_widget"]::item:selected {
-    background: #404046;
-    color: #e0e0e6;
-}
-
 /*-------------------- lyrics_toggle --------------------*/
 QPushButton[objectName="lyrics_toggle"] {
     border: none;

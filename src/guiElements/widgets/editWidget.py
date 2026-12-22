@@ -8,7 +8,7 @@ from PyQt5.QtGui import QColor, QPixmap, QPainter, QBrush, QIcon, QTextCursor, Q
 from PyQt5.QtWidgets import QDialog, QGridLayout, QLabel, QWidget, QHBoxLayout, QPushButton, QVBoxLayout, QLineEdit, \
     QMessageBox, QCheckBox, QRadioButton, QButtonGroup, QColorDialog, QFileDialog, QScrollArea, QListWidget, \
     QSpinBox, QComboBox, QListWidgetItem, QTextEdit, QGroupBox, QAbstractItemView, QStyledItemDelegate, QListView, \
-    QMenu, QAction
+    QMenu, QAction, QApplication
 
 from dataHandling import parsers
 from dataHandling.databaseFunctions import get_audio_clip_names, save_audio, copy_image, save_song, get_song_titles, \
@@ -35,16 +35,19 @@ class EditWidget(QDialog):
 
         super().__init__()
 
+        self.setObjectName('edit_widget')
+        self.setWindowFlag(Qt.WindowType.Window)
+
         self.gui = gui
-        self.lyrics_edit = None
+        self.full_lyrics_container = None
+        self.all_lyrics_container = None
+        self.lyrics_text_edit = None
+        self.all_lyrics_editor = None
         self.old_title = None
         self.new_item = False
         self.from_oos = from_oos
         self.data = data.copy()
         self.type = data['type']
-
-        self.setObjectName('edit_widget')
-        self.setWindowFlag(Qt.WindowType.Window)
 
         if self.data is None or self.data['title'] == '':
             self.new_item = True
@@ -54,9 +57,11 @@ class EditWidget(QDialog):
         self.init_components()
 
         self.main_widget.adjustSize()
+
         preferred_height = int(self.gui.primary_screen.size().height() * 4 / 5)
         self.setGeometry(50, 50, 1200, preferred_height)
         self.title_line_edit.setFocus()
+
         if type == 'song':
             self.populate_song_data()
         elif type == 'custom':
@@ -64,8 +69,9 @@ class EditWidget(QDialog):
 
         self.font_widget.change_font_sample()
 
-        # ensure the advanced options widgets are hidden or shown accordingly
-        self.override_global_changed()
+        # ensure the advanced options widget is hidden or shown accordingly
+        if self.data['override_global']:
+            self.override_global_changed()
 
         self.font_widget.change_font()
         self.show()
@@ -169,91 +175,66 @@ class EditWidget(QDialog):
         if self.type == 'custom':
             lyrics_widget.setTitle('Text')
         lyrics_widget.setObjectName('lyrics_widget')
-        lyrics_layout = QGridLayout(lyrics_widget)
-        lyrics_layout.setSpacing(20)
-        main_layout.addWidget(lyrics_widget)
+
+        lyrics_layout = QVBoxLayout(lyrics_widget)
 
         if self.type == 'song':
             lyrics_header_widget = QWidget()
-            lyrics_layout.addWidget(lyrics_header_widget, 0, 0)
-            lyrics_header_layout = QGridLayout(lyrics_header_widget)
+            lyrics_layout.addWidget(lyrics_header_widget)
+            lyrics_header_layout = QHBoxLayout(lyrics_header_widget)
             lyrics_header_layout.setContentsMargins(0, 0, 0, 0)
 
             lyrics_label = QLabel('Edit all lyrics')
             lyrics_label.setFont(self.gui.standard_font)
-            lyrics_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
-            lyrics_header_layout.addWidget(lyrics_label, 0, 0, Qt.AlignmentFlag.AlignLeft)
+            lyrics_header_layout.addWidget(lyrics_label)
 
             lyrics_toggle = QPushButton()
             lyrics_toggle.setObjectName('lyrics_toggle')
             lyrics_toggle.setCheckable(True)
             lyrics_toggle.setFont(self.gui.standard_font)
             lyrics_toggle.released.connect(self.toggle_lyrics)
-            lyrics_header_layout.addWidget(lyrics_toggle, 1, 0, Qt.AlignmentFlag.AlignLeft)
+            lyrics_header_layout.addWidget(lyrics_toggle)
 
-            self.add_lyrics_label = QLabel('Add lyrics')
-            self.add_lyrics_label.setFont(self.gui.standard_font)
-            self.add_lyrics_label.setAlignment(Qt.AlignmentFlag.AlignRight)
-            lyrics_header_layout.addWidget(self.add_lyrics_label, 0, 1, Qt.AlignmentFlag.AlignRight)
+            lyrics_header_layout.addStretch()
 
-            self.add_lyrics_button = QPushButton()
-            self.add_lyrics_button.setIcon(QIcon('resources/gui_icons/add_icon.svg'))
-            self.add_lyrics_button.setToolTip('Add a block of lyrics')
-            self.add_lyrics_button.clicked.connect(self.add_lyrics_block)
-            lyrics_header_layout.addWidget(self.add_lyrics_button, 1, 1, Qt.AlignmentFlag.AlignRight)
+        self.full_lyrics_container = QWidget(lyrics_widget)
+        lyrics_layout.addWidget(self.full_lyrics_container)
 
-            self.help_label = QLabel('Hint: Double click a lyric block to edit it')
-            self.help_label.setObjectName('help_label')
-            self.help_label.setFont(self.gui.standard_font)
-            lyrics_header_layout.addWidget(self.help_label, 2, 0)
+        full_lyrics_layout = QGridLayout(self.full_lyrics_container)
+        full_lyrics_layout.setContentsMargins(0, 0, 0, 0)
+        full_lyrics_layout.setSpacing(20)
+        main_layout.addWidget(lyrics_widget)
 
         if self.type == 'song':
-            lyrics_layout.setRowStretch(0, 1)
-            lyrics_layout.setRowStretch(1, 20)
-            lyrics_layout.setColumnStretch(0, 10)
-            lyrics_layout.setColumnStretch(1, 1)
-            lyrics_layout.setColumnStretch(2, 1)
-            lyrics_layout.setColumnStretch(3, 5)
+            full_lyrics_layout.setRowStretch(0, 1)
+            full_lyrics_layout.setRowStretch(1, 100)
+            full_lyrics_layout.setColumnStretch(0, 4)
+            full_lyrics_layout.setColumnStretch(1, 4)
+            full_lyrics_layout.setColumnStretch(2, 1)
         else:
-            lyrics_layout.setColumnStretch(0, 10)
-            lyrics_layout.setColumnStretch(1, 5)
+            full_lyrics_layout.setColumnStretch(0, 10)
+            full_lyrics_layout.setColumnStretch(1, 5)
 
-        self.lyrics_list_widget = LyricListWidget(self.gui)
-        self.lyrics_list_widget.setObjectName('lyrics_list_widget')
-        self.lyrics_list_widget.setFont(self.gui.standard_font)
-        self.lyrics_list_widget.setMinimumSize(220, 400)
-        self.lyrics_list_widget.setVerticalScrollMode(QListWidget.ScrollMode.ScrollPerPixel)
-        self.lyrics_list_widget.verticalScrollBar().setSingleStep(15)
-        self.lyrics_list_widget.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.lyrics_list_widget.setSpacing(5)
-        model = QStandardItemModel()
-        self.lyrics_list_widget.setModel(model)
-        self.lyrics_list_widget.selectionModel().currentChanged.connect(self.update_preview_widget)
-        self.lyrics_list_widget.setItemDelegate(LyricDelegate(self.lyrics_list_widget, self.gui, self))
-        self.lyrics_list_widget.setDragEnabled(True)
-        self.lyrics_list_widget.setAcceptDrops(True)
-        self.lyrics_list_widget.setDragDropOverwriteMode(False)
+        self.lyrics_list_widget = LyricListWidget(self.gui, self)
+        self.lyrics_list_widget.currentRowChanged.connect(self.lyrics_to_editor)
 
-        self.lyrics_text_edit = FormattableTextEdit(self.gui)
-        self.lyrics_text_edit.setObjectName('lyrics_text_edit')
-        self.lyrics_text_edit.setFont(self.gui.standard_font)
-        self.lyrics_text_edit.hide()
+        self.lyrics_text_edit = SingleLyricEditor(self, self.gui)
 
         if self.type == 'song':
-            lyrics_layout.addWidget(self.lyrics_list_widget, 1, 0, 4, 1)
-            lyrics_layout.addWidget(self.lyrics_text_edit, 1, 0, 4, 1)
+            full_lyrics_layout.addWidget(self.lyrics_list_widget, 0, 0, 4, 1)
+            full_lyrics_layout.addWidget(self.lyrics_text_edit, 0, 1, 4, 1)
         else:
             help_label = QLabel('Hint: Add a blank line between paragraphs when choosing "Split Slides"')
             help_label.setObjectName('help_label')
             help_label.setFont(self.gui.standard_font)
-            lyrics_layout.addWidget(help_label, 0, 0)
-            lyrics_layout.addWidget(self.lyrics_text_edit, 1, 0)
+            full_lyrics_layout.addWidget(help_label, 0, 0)
+            full_lyrics_layout.addWidget(self.lyrics_text_edit, 1, 0)
             self.lyrics_list_widget.hide()
             self.lyrics_text_edit.show()
 
         if self.type == 'song':
             self.song_order_header_widget = QWidget()
-            lyrics_layout.addWidget(self.song_order_header_widget, 0, 1)
+            full_lyrics_layout.addWidget(self.song_order_header_widget, 0, 2)
             song_order_header_layout = QVBoxLayout(self.song_order_header_widget)
             song_order_header_layout.setContentsMargins(0, 0, 0, 0)
 
@@ -274,13 +255,13 @@ class EditWidget(QDialog):
             self.song_order_list_widget.setMinimumWidth(120)
             self.song_order_list_widget.setToolTip('Press "Delete" to remove an item from the song order list')
             self.song_order_list_widget.setFont(self.gui.standard_font)
-            lyrics_layout.addWidget(self.song_order_list_widget, 1, 1, 2, 1)
+            full_lyrics_layout.addWidget(self.song_order_list_widget, 1, 2, 2, 1)
 
             self.song_order_help_label = QLabel('Toggle "Edit all lyrics"\nto edit the song order')
             self.song_order_help_label.setObjectName('help_label')
             self.song_order_help_label.setFont(self.gui.standard_font)
             self.song_order_help_label.hide()
-            lyrics_layout.addWidget(self.song_order_help_label, 1, 1)
+            full_lyrics_layout.addWidget(self.song_order_help_label, 1, 2)
 
             self.tool_bar = QWidget()
             self.tool_bar.hide()
@@ -342,15 +323,18 @@ class EditWidget(QDialog):
 
             toolbar_layout.addStretch()
 
-        self.preview_label_one = QLabel()
-        self.preview_label_two = QLabel()
-        if self.type == 'song':
-            lyrics_layout.addWidget(self.preview_label_one, 0, 3, 2, 1)
-            lyrics_layout.addWidget(self.preview_label_two, 2, 3, 1, 1)
-        else:
-            lyrics_layout.addWidget(self.preview_label_one, 0, 1)
-            lyrics_layout.addWidget(self.preview_label_two, 1, 1)
+        self.all_lyrics_container = QWidget(lyrics_widget)
+        lyrics_layout.addWidget(self.all_lyrics_container)
 
+        all_lyrics_layout = QVBoxLayout(self.all_lyrics_container)
+        all_lyrics_layout.setContentsMargins(0, 0, 0, 0)
+
+        self.all_lyrics_editor = AllLyricsEditor(self.gui)
+        all_lyrics_layout.addWidget(self.all_lyrics_editor)
+
+        self.all_lyrics_container.hide()
+
+        # add the custom slide settings widgets
         if self.type == 'custom':
             audio_widget = QWidget()
             audio_layout = QHBoxLayout(audio_widget)
@@ -464,7 +448,7 @@ class EditWidget(QDialog):
         self.override_global_button.setIcon(QIcon('resources/gui_icons/override_global.svg'))
         self.override_global_button.setIconSize(button_size)
         self.override_global_button.setChecked(False)
-        self.override_global_button.released.connect(self.override_global_changed)
+        self.override_global_button.clicked.connect(self.override_global_changed)
         self.override_global_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         override_button_layout.addWidget(self.override_global_button)
 
@@ -474,6 +458,7 @@ class EditWidget(QDialog):
         override_button_layout.addStretch()
 
         self.advanced_options_widget = QWidget()
+        self.advanced_options_widget.hide()
         advanced_options_layout = QVBoxLayout(self.advanced_options_widget)
         main_layout.addWidget(self.advanced_options_widget)
 
@@ -619,43 +604,80 @@ class EditWidget(QDialog):
         self.font_widget.shade_color_slider.color_slider.setValue(self.gui.main.settings[slide_type + '_shade_color'])
         self.font_widget.shade_opacity_slider.color_slider.setValue(self.gui.main.settings[slide_type + '_shade_opacity'])
 
+    def lyrics_to_editor(self):
+        if not self.lyrics_list_widget.currentItem(): return
+
+        data = self.lyrics_list_widget.currentItem().data(Qt.ItemDataRole.UserRole)
+
+        tag = data[0].replace('[', '').replace(']', '').strip()
+        lyrics = data[1]
+
+        tag_type = tag.split(' ')[0]
+        tag_number = int(tag.split(' ')[1])
+
+        self.lyrics_text_edit.type_combobox.setCurrentText(tag_type)
+        self.lyrics_text_edit.number_spinbox.setValue(tag_number)
+        self.lyrics_text_edit.text_edit.setHtml(lyrics)
+
     def toggle_lyrics(self):
         if self.sender().isChecked():
             lyrics_html = ''
-            for i in range(self.lyrics_list_widget.model().rowCount()):
-                index = self.lyrics_list_widget.model().index(i, 0)
-                data = index.data(Qt.ItemDataRole.UserRole)
-                lyrics_html += f'{data[0]}<br />{data[1]}<br />'
-            lyrics_html = lyrics_html[:-6]
-            self.data['text'] = lyrics_html
+            for i in range(self.lyrics_list_widget.count()):
+                data = self.lyrics_list_widget.item(i).data(Qt.ItemDataRole.UserRole)
+                lyrics_html += f'<span style="color:darkGreen;">{data[0]}</span><br />{data[1]}<br />'
+
+            while lyrics_html.endswith('<br />'):
+                lyrics_html = lyrics_html[:-6]
+
             self.update_song_data()
             self.populate_song_data()
-            self.lyrics_list_widget.hide()
-            self.lyrics_text_edit.show()
-            self.song_order_help_label.show()
-            self.song_order_header_widget.hide()
-            self.song_order_list_widget.hide()
-            self.preview_label_one.hide()
-            self.preview_label_two.hide()
-            self.add_lyrics_label.hide()
-            self.add_lyrics_button.hide()
-            self.help_label.hide()
+            self.all_lyrics_editor.setHtml(lyrics_html)
+            self.full_lyrics_container.hide()
+            self.all_lyrics_container.show()
             self.tool_bar.show()
         else:
-            self.data['text'] = self.get_simplified_text(self.lyrics_text_edit.text_edit.toHtml())
+            types = [
+                'Verse',
+                'Pre-Chorus',
+                'Chorus',
+                'Bridge',
+                'Tag',
+                'Ending'
+            ]
+            self.data['text'] = self.all_lyrics_editor.get_simplified_text(
+                self.all_lyrics_editor.toHtml())
+
+            slides = []
+            html = ''
+            verse_tag = ''
+            for line in self.data['text'].split('<br />'):
+                if '[' in line and any(i in line for i in types):
+                    if len(html) > 0:
+                        if html.endswith('<br />'):
+                            html = html[:-6]
+                        slides.append([verse_tag, html])
+                    html = ''
+                    verse_tag = line
+                else:
+                    html += line + '<br />'
+            slides.append([verse_tag, html[:-6]])
+
+            self.lyrics_list_widget.clear()
+            for slide in slides:
+                plain_tag = slide[0].replace('[', '').replace(']', '').strip()
+                plain_lyrics = slide[1].replace('<br />', '\n').strip()
+                plain_lyrics = re.sub('<.*?>', '', plain_lyrics).strip()
+
+                item, widget = self.create_lyrics_list_item(plain_tag, plain_lyrics)
+                item.setData(Qt.ItemDataRole.UserRole, [slide[0], slide[1]])
+                self.lyrics_list_widget.addItem(item)
+                self.lyrics_list_widget.setItemWidget(item, widget)
+
             self.update_song_data()
             self.populate_song_data()
-            self.lyrics_text_edit.hide()
+            self.all_lyrics_container.hide()
             self.tool_bar.hide()
-            self.song_order_help_label.hide()
-            self.song_order_header_widget.show()
-            self.lyrics_list_widget.show()
-            self.song_order_list_widget.show()
-            self.preview_label_one.show()
-            self.preview_label_two.show()
-            self.add_lyrics_label.show()
-            self.add_lyrics_button.show()
-            self.help_label.show()
+            self.full_lyrics_container.show()
 
     def background_combobox_change(self):
         self.background_button_group.button(3).setChecked(True)
@@ -830,12 +852,14 @@ class EditWidget(QDialog):
             self.override_global_button.setIcon(QIcon('resources/gui_icons/override_global_selected.svg'))
         else:
             self.override_global_button.setIcon(QIcon('resources/gui_icons/override_global.svg'))
-        for widget in self.advanced_options_widget.findChildren(QWidget):
+
+        self.advanced_options_widget.setHidden(not self.advanced_options_widget.isHidden())
+
+        """for widget in self.advanced_options_widget.findChildren(QWidget):
             if not widget.objectName() == 'override_global_button':
-                set_enabled = getattr(widget, 'setEnabled', None)
                 hide = getattr(widget, 'hide', None)
                 if callable(hide):
-                    widget.setHidden(not self.override_global_button.isChecked())
+                    widget.setHidden(not self.override_global_button.isChecked())"""
 
     def populate_song_data(self):
         """
@@ -843,7 +867,7 @@ class EditWidget(QDialog):
         :param list of str song_data: The song's QListWidgetItem data
         """
         self.lyrics_text_edit.text_edit.clear()
-        self.lyrics_list_widget.model().clear()
+        self.lyrics_list_widget.clear()
         self.title_line_edit.setText(self.data['title'])
         self.author_line_edit.setText(self.data['author'])
         self.copyright_line_edit.setText(self.data['copyright'])
@@ -901,12 +925,10 @@ class EditWidget(QDialog):
             all_lyrics += f'<span style="color: darkGreen;">{tag_list[i]}</span><br />'
             all_lyrics += f'{lyrics_split[i]}<br />'
 
-            item = QStandardItem(f'{plain_tag}\n\n{plain_lyrics}')
-            item.setData([tag_list[i], lyrics_split[i]], Qt.ItemDataRole.UserRole)
-            self.lyrics_list_widget.model().appendRow(item)
-        
-        all_lyrics = all_lyrics[:-6]
-        self.lyrics_text_edit.text_edit.setHtml(all_lyrics)
+            item, widget = self.create_lyrics_list_item(plain_tag, plain_lyrics)
+            item.setData(Qt.ItemDataRole.UserRole, [tag_list[i], lyrics_split[i]])
+            self.lyrics_list_widget.addItem(item)
+            self.lyrics_list_widget.setItemWidget(item, widget)
 
         order_items = self.data['verse_order'].split(' ')
         for i in range(len(order_items)):
@@ -1064,6 +1086,24 @@ class EditWidget(QDialog):
 
         self.font_widget.blockSignals(False)
 
+    def create_lyrics_list_item(self, tag, lyrics):
+        item = QListWidgetItem()
+
+        widget = QWidget()
+        layout = QVBoxLayout(widget)
+
+        tab_label = QLabel(tag)
+        tab_label.setFont(self.gui.bold_font)
+        layout.addWidget(tab_label)
+
+        lyrics_label = QLabel(lyrics)
+        lyrics_label.setFont(self.gui.standard_font)
+        layout.addWidget(lyrics_label)
+
+        item.setSizeHint(widget.sizeHint())
+
+        return item, widget
+
     def add_lyrics_block(self):
         model = self.lyrics_list_widget.model()
         number = 0
@@ -1073,100 +1113,17 @@ class EditWidget(QDialog):
             if 'Verse' in data[0]:
                 this_number = int(data[0].split(' ')[1].replace(']', '').strip())
                 number = this_number + 1
-        item = QStandardItem(f'Verse {number}')
-        item.setData([f'Verse {number}', ''], Qt.ItemDataRole.UserRole)
-        self.lyrics_list_widget.model().appendRow(item)
+
+        item, widget = self.create_lyrics_list_item(f'Verse {number}', '')
+        item.setData(Qt.ItemDataRole.UserRole, [f'Verse {number}', ''])
+
+        self.lyrics_list_widget.addItem(item)
+        self.lyrics_list_widget.setItemWidget(item, widget)
+
         new_row = self.lyrics_list_widget.model().rowCount() - 1
         index = self.lyrics_list_widget.model().index(new_row, 0)
-        self.lyrics_list_widget.edit(index)
+        self.lyrics_list_widget.setCurrentIndex(index)
         self.lyrics_list_widget.scrollTo(index, QListView.ScrollHint.EnsureVisible)
-
-    def create_lyric_item_widget(self, tag: str | None = None, text: str | None = None):
-        if not tag or not text:
-            tag = 'Verse 1'
-            text = ''
-
-        text = text.strip()
-        if text.startswith('<br />'):
-            text = text[6:]
-        if text.endswith('<br />'):
-            text = text[:-6]
-
-        tag = tag.replace('[', '').replace(']', '').strip()
-        tag_split = tag.split(' ')
-        if len(tag_split) > 1:
-            tag_num = int(tag_split[-1])
-        else:
-            tag_num = 1
-
-        widget = QWidget()
-        widget.setObjectName('song_item_widget')
-        widget.setAutoFillBackground(False)
-        layout = QVBoxLayout(widget)
-        layout.setSpacing(0)
-
-        type_widget = QWidget()
-        layout.addWidget(type_widget)
-        type_layout = QHBoxLayout(type_widget)
-        type_layout.setContentsMargins(0, 0, 0, 0)
-        type_layout.setSpacing(5)
-
-        type_combobox = QComboBox()
-        type_combobox.setObjectName('type_combobox')
-        type_combobox.setFont(self.gui.standard_font)
-        type_combobox.setToolTip('Lyric type')
-        type_combobox.setMinimumWidth(200)
-        type_combobox.setMinimumHeight(36)
-        types = [
-            'Verse',
-            'Pre-Chorus',
-            'Chorus',
-            'Bridge',
-            'Tag',
-            'Ending'
-        ]
-        type_combobox.addItems(types)
-        type_layout.addWidget(type_combobox)
-
-        number_spinbox = QSpinBox()
-        number_spinbox.setObjectName('number_spinbox')
-        number_spinbox.setFont(self.gui.standard_font)
-        number_spinbox.setToolTip('Number (i.e. Verse 1, Verse 2, ...')
-        number_spinbox.setMinimumWidth(50)
-        number_spinbox.setMinimumHeight(36)
-        number_spinbox.setMinimum(1)
-        number_spinbox.setMaximum(10)
-        number_spinbox.setValue(tag_num)
-        type_layout.addWidget(number_spinbox)
-        type_layout.addStretch()
-
-        delete_button = QPushButton()
-        delete_button.setIcon(QIcon('resources/gui_icons/x_icon.svg'))
-        delete_button.setToolTip('Delete this lyric section')
-        delete_button.pressed.connect(self.delete_item)
-        type_layout.addWidget(delete_button)
-
-        edit_widget = FormattableTextEdit(self.gui)
-        edit_widget.setObjectName('edit_widget')
-        edit_widget.text_edit.setMaximumHeight(100)
-        edit_widget.text_edit.textChanged.connect(self.update_preview_widget)
-        edit_widget.text_edit.setHtml(text)
-        layout.addWidget(edit_widget)
-
-        if 'v' in tag.lower():
-            type_combobox.setCurrentIndex(types.index('Verse'))
-        elif 'p' in tag.lower():
-            type_combobox.setCurrentIndex(types.index('Pre-Chorus'))
-        elif 'c' in tag.lower():
-            type_combobox.setCurrentIndex(types.index('Chorus'))
-        elif 'b' in tag.lower():
-            type_combobox.setCurrentIndex(types.index('Bridge'))
-        elif 't' in tag.lower():
-            type_combobox.setCurrentIndex(types.index('Tag'))
-        elif 'e' in tag.lower():
-            type_combobox.setCurrentIndex(types.index('Ending'))
-
-        return widget
 
     def delete_item(self):
         button = self.sender()
@@ -1392,21 +1349,21 @@ class EditWidget(QDialog):
         :return:None
         """
 
-        slider_pos = self.lyrics_text_edit.text_edit.verticalScrollBar().sliderPosition()
+        slider_pos = self.all_lyrics_editor.verticalScrollBar().sliderPosition()
 
         if self.sender().text() == 'os':
-            self.lyrics_text_edit.text_edit.insertPlainText('\n#optional split#')
+            self.all_lyrics_editor.insertPlainText('\n#optional split#')
 
         else:
             # search first for previous instances of this tag; append numbers to the tag for multiple instances
             tag_name = self.sender().text()
-            lyrics_text = self.lyrics_text_edit.text_edit.toHtml()
+            lyrics_text = self.all_lyrics_editor.toHtml()
             occurrences = re.findall(r'\[' + tag_name + '.*?]', lyrics_text)
 
             # determine if breaks are needed before or after the tag
             tag_start = '<br />'
             tag_end = '<br />'
-            cursor = self.lyrics_text_edit.text_edit.textCursor()
+            cursor = self.all_lyrics_editor.textCursor()
             cursor_pos = cursor.position()
             cursor.movePosition(QTextCursor.MoveOperation.PreviousCharacter, QTextCursor.MoveMode.KeepAnchor)
             if cursor.selection().toPlainText() == '\n' or cursor.position() == 0:
@@ -1417,14 +1374,14 @@ class EditWidget(QDialog):
                 tag_end = ''
 
             if len(occurrences) == 0:
-                self.lyrics_text_edit.text_edit.insertHtml(
+                self.all_lyrics_editor.insertHtml(
                     f'{tag_start}<span style="color:darkGreen;">[{tag_name} 1]</span>{tag_end}')
             else:
-                self.lyrics_text_edit.text_edit.insertHtml(
+                self.all_lyrics_editor.insertHtml(
                     f'{tag_start}<span style="color:darkGreen;">[{tag_name + tag_name}]</span>{tag_end}')
 
-                self.lyrics_text_edit.text_edit.setHtml(self.renumber_tags(tag_name, self.lyrics_text_edit.text_edit.toHtml()))
-                self.lyrics_text_edit.text_edit.setFocus()
+                self.all_lyrics_editor.setHtml(self.renumber_tags(tag_name, self.all_lyrics_editor.toHtml()))
+                self.all_lyrics_editor.setFocus()
 
                 cursor.setPosition(cursor_pos)
                 while True:
@@ -1435,12 +1392,13 @@ class EditWidget(QDialog):
 
                 cursor.clearSelection()
                 cursor.movePosition(QTextCursor.MoveOperation.NextCharacter, QTextCursor.MoveMode.MoveAnchor)
-                self.lyrics_text_edit.text_edit.setTextCursor(cursor)
+                self.all_lyrics_editor.setTextCursor(cursor)
 
-        self.lyrics_text_edit.text_edit.verticalScrollBar().setSliderPosition(slider_pos)
-        self.lyrics_text_edit.text_edit.setFocus()
+        self.all_lyrics_editor.verticalScrollBar().setSliderPosition(slider_pos)
+        self.all_lyrics_editor.setFocus()
 
-    def renumber_tags(self, tag_name: str, html: str):
+    @staticmethod
+    def renumber_tags(tag_name: str, html: str):
         """
         Searches the html of a QTextEdit for a given song tag and renumbers all similar tags
         :param str tag_name: Verse, Chorus, Pre-Chorus, Bridge, Tag, Ending, or all
@@ -1575,14 +1533,13 @@ class EditWidget(QDialog):
         else:
             self.data['background'] = self.background_combobox.currentData(Qt.ItemDataRole.UserRole)
 
-        if self.lyrics_list_widget.isVisible():
-            lyrics_html = ''
-            for i in range(self.lyrics_list_widget.model().rowCount()):
-                index = self.lyrics_list_widget.model().index(i, 0)
-                data = index.data(Qt.ItemDataRole.UserRole)
-                lyrics_html += f'{data[0]}<br />{data[1]}<br />'
-            lyrics_html = lyrics_html[:-6]
-            self.data['text'] = lyrics_html
+        lyrics_html = ''
+        for i in range(self.lyrics_list_widget.count()):
+            index = self.lyrics_list_widget.model().index(i, 0)
+            data = index.data(Qt.ItemDataRole.UserRole)
+            lyrics_html += f'{data[0]}<br />{data[1]}<br />'
+        lyrics_html = lyrics_html[:-6]
+        self.data['text'] = lyrics_html
 
         verse_order = ''
         for i in range(self.song_order_list_widget.count()):
@@ -1593,7 +1550,6 @@ class EditWidget(QDialog):
             verse_order += tag + ' '
         self.data['verse_order'] = verse_order.strip()
 
-        self.data['text'] = self.get_simplified_text(self.lyrics_text_edit.text_edit.toHtml())
         self.data['parsed_text'] = parsers.parse_song_data(self.gui.display_widget, self.gui.main.settings, self.data)
         self.populate_song_data()
 
@@ -1680,7 +1636,6 @@ class EditWidget(QDialog):
             )
             return
 
-        self.update_song_data()
         if self.new_item:
             # make sure this title doesn't already exist; prompt for new title if it does
             if self.title_line_edit.text() in get_song_titles(self.gui.main.database):
@@ -1735,7 +1690,7 @@ class EditWidget(QDialog):
             )
             self.gui.media_widget.song_list.add_item(self.data['title'], self.data, pixmap)
         else:
-            items = self.gui.media_widget.song_list.findItems(self.old_title.lower(), Qt.MatchFlag.MatchExactly, 0)
+            items = self.gui.media_widget.song_list.findItems(self.old_title, Qt.MatchFlag.MatchExactly, 0)
             if len(items) > 0:
                 items[0].setData(0, Qt.ItemDataRole.UserRole, self.data)
                 items[0].setData(0, Qt.ItemDataRole.DisplayRole, self.data['title'])
@@ -1855,7 +1810,8 @@ class EditWidget(QDialog):
         self.gui.status_signal.emit('stop_movie', '')
         QTimer.singleShot(5000, lambda: self.gui.status_signal.emit('hide_widget', ''))
 
-    def get_simplified_text(self, lyrics: str):
+    @staticmethod
+    def get_simplified_text(lyrics: str):
         break_tag = '<br />'
 
         # 'flatten' the html if this is directly from the QTextEdit's toHtml function
@@ -1938,11 +1894,127 @@ class EditWidget(QDialog):
         self.gui.oos_widget.oos_list_widget.setItemWidget(item, item_widget)
 
 
-class LyricsTextEdit(QTextEdit):
+class SingleLyricEditor(QWidget):
+    def __init__(self, edit_widget, gui):
+        super().__init__(edit_widget)
+
+        self.edit_widget = edit_widget
+        self.gui = gui
+
+        self.setObjectName('editor_widget')
+        self.setAutoFillBackground(True)
+        layout = QVBoxLayout(self)
+
+        type_widget = QWidget()
+        layout.addWidget(type_widget)
+        type_layout = QHBoxLayout(type_widget)
+        type_layout.setContentsMargins(0, 0, 0, 0)
+
+        types = [
+            'Verse',
+            'Pre-Chorus',
+            'Chorus',
+            'Bridge',
+            'Tag',
+            'Ending'
+        ]
+        self.type_combobox = QComboBox()
+        self.type_combobox.setFont(gui.standard_font)
+        self.type_combobox.addItems(types)
+        self.type_combobox.setMinimumHeight(36)
+        self.type_combobox.currentIndexChanged.connect(self.save)
+        type_layout.addWidget(self.type_combobox)
+
+        self.number_spinbox = QSpinBox()
+        self.number_spinbox.setFont(gui.standard_font)
+        self.number_spinbox.setRange(1, 10)
+        self.number_spinbox.setMinimumHeight(36)
+        self.number_spinbox.valueChanged.connect(self.save)
+        type_layout.addWidget(self.number_spinbox)
+        type_layout.addStretch()
+
+        self.text_edit = FormattableTextEdit(gui)
+        self.text_edit.text_edit.textChanged.connect(self.save)
+        layout.addWidget(self.text_edit)
+
+    def save(self):
+        if not self.edit_widget.lyrics_list_widget.currentItem(): return
+
+        html = self.get_simplified_text(self.text_edit.text_edit.toHtml())
+        tag_type = self.type_combobox.currentText()
+        tag_number = str(self.number_spinbox.value())
+        tag = f'[{tag_type} {tag_number}]'
+
+        if html.startswith('<br />'):
+            html = html[6:].strip()
+        if html.endswith('<br />'):
+            html = html[:-6].strip()
+
+        plain_lyrics = html.replace('<br />', '\n').strip()
+        plain_lyrics = re.sub('<.*?>', '', plain_lyrics).strip()
+
+        plain_tag = tag_type + ' ' + tag_number
+        self.edit_widget.lyrics_list_widget.currentItem().setData(Qt.ItemDataRole.UserRole, [tag, html])
+        item, widget = self.edit_widget.create_lyrics_list_item(plain_tag, plain_lyrics)
+        current_item = self.edit_widget.lyrics_list_widget.currentItem()
+        current_item.setSizeHint(widget.sizeHint())
+        self.edit_widget.lyrics_list_widget.setItemWidget(current_item, widget)
+
+    def get_simplified_text(self, lyrics: str):
+        break_tag = '<br />'
+
+        # 'flatten' the html if this is directly from the QTextEdit's toHtml function
+        if lyrics.startswith('<!'):
+            lyrics.replace('\n', '')
+            lyrics_split = re.split('<body.*?>', lyrics)
+            lyrics = lyrics_split[1].replace('</body></html>', '').strip()
+
+            # convert paragraphs to lines followed by break
+            paragraphs = re.findall('<p.*?>.*?</p>', lyrics)
+            lyrics = ''
+            for i in range(len(paragraphs)):
+                line = re.sub('<p.*?>', '', paragraphs[i])
+                line = line.replace('</p>', '').strip()
+                if i < len(paragraphs) - 1:
+                    if line != '<br />':
+                        lyrics += line + break_tag
+                    else:
+                        lyrics += line
+                elif line != '<br />':
+                    lyrics += line
+
+        # make paragraph tags if none exist
+        else:
+            lyrics = re.sub('\n', break_tag, lyrics)
+        lyrics = re.sub('<br.*?/>', break_tag, lyrics) # format old br tags
+
+        # simplify the formatting tags for bold, italic, and underline
+        style_substrings = re.findall('<span.*?</span>', lyrics)
+        for substring in style_substrings:
+            prefix = ''
+            suffix = ''
+            if 'font-weight' in substring:
+                prefix += '<b>'
+                suffix += '</b>'
+            if 'font-style' in substring:
+                prefix += '<i>'
+                suffix += '</i>'
+            if 'text-decoration' in substring:
+                prefix += '<u>'
+                suffix += '</u>'
+
+            new_substring = prefix + re.sub('<.*?>', '', substring) + suffix
+            lyrics = lyrics.replace(substring, new_substring)
+
+        return lyrics
+
+
+class AllLyricsEditor(QTextEdit):
     def __init__(self, gui):
         super().__init__()
         self.gui = gui
 
+        self.setFont(self.gui.standard_font)
         self.cursorPositionChanged.connect(self.check_for_tag)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self.context_menu)
@@ -2020,6 +2092,54 @@ class LyricsTextEdit(QTextEdit):
     def remove_tag(self, cursor):
         cursor.removeSelectedText()
 
+    def get_simplified_text(self, lyrics: str):
+        break_tag = '<br />'
+
+        # 'flatten' the html if this is directly from the QTextEdit's toHtml function
+        if lyrics.startswith('<!'):
+            lyrics.replace('\n', '')
+            lyrics_split = re.split('<body.*?>', lyrics)
+            lyrics = lyrics_split[1].replace('</body></html>', '').strip()
+
+            # convert paragraphs to lines followed by break
+            paragraphs = re.findall('<p.*?>.*?</p>', lyrics)
+            lyrics = ''
+            for i in range(len(paragraphs)):
+                line = re.sub('<p.*?>', '', paragraphs[i])
+                line = line.replace('</p>', '').strip()
+                if i < len(paragraphs) - 1:
+                    if line != '<br />':
+                        lyrics += line + break_tag
+                    else:
+                        lyrics += line
+                elif line != '<br />':
+                    lyrics += line
+
+        # make paragraph tags if none exist
+        else:
+            lyrics = re.sub('\n', break_tag, lyrics)
+        lyrics = re.sub('<br.*?/>', break_tag, lyrics) # format old br tags
+
+        # simplify the formatting tags for bold, italic, and underline
+        style_substrings = re.findall('<span.*?</span>', lyrics)
+        for substring in style_substrings:
+            prefix = ''
+            suffix = ''
+            if 'font-weight' in substring:
+                prefix += '<b>'
+                suffix += '</b>'
+            if 'font-style' in substring:
+                prefix += '<i>'
+                suffix += '</i>'
+            if 'text-decoration' in substring:
+                prefix += '<u>'
+                suffix += '</u>'
+
+            new_substring = prefix + re.sub('<.*?>', '', substring) + suffix
+            lyrics = lyrics.replace(substring, new_substring)
+
+        return lyrics
+
 
 class SongOrderListWidget(QListWidget):
     """
@@ -2058,10 +2178,17 @@ class SongOrderListWidget(QListWidget):
             super().dropEvent(evt)
 
 
-class LyricListWidget(QListView):
-    def __init__(self, gui):
+class LyricListWidget(QListWidget):
+    def __init__(self, gui, edit_widget):
         super().__init__()
         self.gui = gui
+        self.edit_widget = edit_widget
+
+        self.setObjectName('lyrics_list_widget')
+        self.setDragEnabled(True)
+        self.setDragDropOverwriteMode(False)
+        self.setAcceptDrops(True)
+        
         self.moving_data = None
 
     def dropEvent(self, evt):
@@ -2071,19 +2198,13 @@ class LyricListWidget(QListView):
         if self.moving_data is not None:
             data, source_row = self.moving_data
             model = self.model()
-            index_at_drop = self.indexAt(evt.pos())
+            target_row = self.row(self.itemAt(evt.pos()))
             drop_indicator = self.dropIndicatorPosition()
-
-            if index_at_drop.isValid():
-                target_row = index_at_drop.row()
-
-                if drop_indicator in (QAbstractItemView.DropIndicatorPosition.BelowItem,
-                                      QAbstractItemView.DropIndicatorPosition.OnItem):
-                    insert_row = target_row + 1
-                else:
-                    insert_row = target_row
+            if drop_indicator in (QAbstractItemView.DropIndicatorPosition.BelowItem,
+                                  QAbstractItemView.DropIndicatorPosition.OnItem):
+                insert_row = target_row + 1
             else:
-                insert_row = model.rowCount()
+                insert_row = target_row
 
             model.removeRow(source_row)
             if source_row < insert_row:
@@ -2093,9 +2214,10 @@ class LyricListWidget(QListView):
             plain_lyrics = data[1].replace('<br />', '\n').strip()
             plain_lyrics = re.sub('<.*?>', '', plain_lyrics).strip()
 
-            item = QStandardItem(f'{plain_tag}\n\n{plain_lyrics}')
-            item.setData(data, Qt.ItemDataRole.UserRole)
-            model.insertRow(insert_row, item)
+            item, widget = self.edit_widget.create_lyrics_list_item(plain_tag, plain_lyrics)
+            item.setData(Qt.ItemDataRole.UserRole, [data[0], data[1]])
+            self.insertItem(insert_row, item)
+            self.setItemWidget(item, widget)
             
             self.setCurrentIndex(model.index(insert_row, 0))
             evt.acceptProposedAction()
