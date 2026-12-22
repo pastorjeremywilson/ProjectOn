@@ -332,7 +332,11 @@ class EditWidget(QDialog):
         self.all_lyrics_editor = AllLyricsEditor(self.gui)
         all_lyrics_layout.addWidget(self.all_lyrics_editor)
 
-        self.all_lyrics_container.hide()
+        if self.type == 'song':
+            self.all_lyrics_container.hide()
+        else:
+            self.full_lyrics_container.hide()
+            self.all_lyrics_editor.setMinimumHeight(400)
 
         # add the custom slide settings widgets
         if self.type == 'custom':
@@ -1139,7 +1143,7 @@ class EditWidget(QDialog):
         """
         self.old_title = self.data['title']
         self.title_line_edit.setText(self.data['title'])
-        self.lyrics_text_edit.text_edit.setHtml(self.get_simplified_text(self.data['text']))
+        self.all_lyrics_editor.setHtml(self.get_simplified_text(self.data['text']))
         self.font_widget.blockSignals(True)
 
         # set the override global checkbox
@@ -1595,7 +1599,7 @@ class EditWidget(QDialog):
         else:
             self.data['background'] = self.background_combobox.currentData(Qt.ItemDataRole.UserRole)
 
-        self.data['text'] = self.get_simplified_text(self.lyrics_text_edit.text_edit.toHtml())
+        self.data['text'] = self.get_simplified_text(self.all_lyrics_editor.toHtml())
 
         audio_file = ''
         if self.add_audio_button.isChecked() and not self.audio_combobox.currentText() == 'Choose an Audio File':
@@ -1784,7 +1788,7 @@ class EditWidget(QDialog):
             )
             self.gui.media_widget.custom_list.add_item(self.data['title'], self.data, pixmap)
         else:
-            items = self.gui.media_widget.custom_list.findItems(self.old_title.lower(), Qt.MatchFlag.MatchExactly, 0)
+            items = self.gui.media_widget.custom_list.findItems(self.old_title, Qt.MatchFlag.MatchExactly, 0)
             if len(items) > 0:
                 items[0].setData(0, Qt.ItemDataRole.UserRole, self.data)
                 items[0].setData(0, Qt.ItemDataRole.DisplayRole, self.data['title'])
