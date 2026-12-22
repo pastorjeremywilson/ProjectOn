@@ -71,7 +71,11 @@ class EditWidget(QDialog):
 
         # ensure the advanced options widget is hidden or shown accordingly
         if self.data['override_global']:
-            self.override_global_changed()
+            self.override_global_button.setIcon(QIcon('resources/gui_icons/override_global_selected.svg'))
+            self.advanced_options_widget.setHidden(False)
+        else:
+            self.override_global_button.setIcon(QIcon('resources/gui_icons/override_global.svg'))
+            self.advanced_options_widget.setHidden(True)
 
         self.font_widget.change_font()
         self.show()
@@ -219,6 +223,7 @@ class EditWidget(QDialog):
         self.lyrics_list_widget.currentRowChanged.connect(self.lyrics_to_editor)
 
         self.lyrics_text_edit = SingleLyricEditor(self, self.gui)
+        self.lyrics_text_edit.text_edit.setMinimumHeight(400)
 
         if self.type == 'song':
             full_lyrics_layout.addWidget(self.lyrics_list_widget, 0, 0, 4, 1)
@@ -1455,29 +1460,51 @@ class EditWidget(QDialog):
         return
 
     def print_lyrics(self):
-        lyrics = self.get_simplified_text(self.lyrics_text_edit.text_edit.toHtml())
+        title = self.data['title']
+
+        lyrics_blocks = {}
+        for i in range(self.lyrics_list_widget.count()):
+            tag = self.lyrics_list_widget.item(i).data(Qt.ItemDataRole.UserRole)[0]
+            tag = tag.replace('[', '').replace(']', '')
+
+            lyrics = self.lyrics_list_widget.item(i).data(Qt.ItemDataRole.UserRole)[1]
+
+            lyrics_blocks[tag] = lyrics
 
         song_order = []
         for i in range(self.song_order_list_widget.count()):
-            tag = self.song_order_list_widget.item(i).text()
-            song_order.append(tag)
-
-        lyric_tags = re.findall(r'\[.*?]', lyrics)
-        song_segments = re.split(r'\[.*?]', lyrics)
-        song_segments.pop(0)
-
-        song_dict = {}
-        for i in range(len(lyric_tags)):
-            song_dict[lyric_tags[i].replace('[', '').replace(']', '')] = song_segments[i]
+            song_order.append(self.song_order_list_widget.item(i).text())
 
         document = QTextDocument()
-        document_html = (f'<span style="font-family: \'Arial\'; font-size: 16pt; font-weight: bold;">'
-                         f'{self.title_line_edit.text()}</span><br /><br />')
-        for tag in song_order:
-            document_html += (f'<span style="font-family: \'Arial\'; font-size: 12pt; font-weight: bold;">'
-                              f'{tag}</span><br />')
-            document_html += (f'<span style="font-family: \'Arial\'; font-size: 12pt;">'
-                              f'{song_dict[tag]}</span><br /><br />')
+        document_html = (
+            '<style>'
+            '  .title {'
+            '       font-family: \'Arial\';'
+            '       font-size: 16pt;'
+            '   }'
+            '   .tag {'
+            '       font-family: \'Arial\';'
+            '       font-size: 12pt;'
+            '       font-weight: bold;'
+            '   }'
+            '   .lyrics {'
+            '       font-family: \'Arial\';'
+            '       font-size: 12pt;'
+            '   }'
+            '</style>'
+        )
+        
+        document_html += f'<p class="title">{title}</p>'
+
+        if len(song_order) == 0:
+            for tag in lyrics_blocks.keys():
+                document_html += f'<p class="tag">{tag}'
+                document_html += f'<p class="lyrics"> {lyrics_blocks[tag]}</p>'
+        else:
+            for tag in song_order:
+                document_html += f'<p class="tag">{tag}</p>'
+                document_html += f'<p class="lyrics">{lyrics_blocks[tag]}</p>'
+                
         document.setHtml(document_html)
 
         PrintDialog(document)

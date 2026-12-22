@@ -109,6 +109,10 @@ class FormattableTextEdit(QWidget):
         # convenience method to set the html of this widget's text edit
         self.text_edit.setHtml(html)
 
+    def toHtml(self):
+        # convenience method to get html from this widget's text edit
+        return self.text_edit.toHtml()
+
     def set_style_buttons(self):
         """
         Method to change the state of the QPushButtons based on the character formatting of the current cursor position.
