@@ -997,6 +997,33 @@ class MediaWidget(QTabWidget):
         if len(self.bible_search_line_edit.text()) > 0:
             self.get_scripture()
 
+        bible_in_oos = False
+        for i in range(self.gui.oos_widget.oos_list_widget.count()):
+            item = self.gui.oos_widget.oos_list_widget.item(i)
+            data = item.data(Qt.ItemDataRole.UserRole)
+            if data['type'] == 'bible':
+                bible_in_oos = True
+                break
+
+        if bible_in_oos:
+            result = QMessageBox.question(
+                self.gui.main_window,
+                'Update Order of Service',
+                'There are bible passages in the order of service. Update their text to this bible version?',
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            )
+
+            if result == QMessageBox.StandardButton.Yes:
+                for i in range(self.gui.oos_widget.oos_list_widget.count()):
+                    item = self.gui.oos_widget.oos_list_widget.item(i)
+                    data = item.data(Qt.ItemDataRole.UserRole)
+
+                    if data['type'] == 'bible':
+                        reference = data['title']
+                        data['text'] = self.gui.main.get_scripture.get_passage(reference)[1]
+                        data['author'] = self.bible_selector_combobox.currentText()
+                        item.setData(Qt.ItemDataRole.UserRole, data)
+
     def set_default_bible(self):
         """
         Method that changes the default bible saved in the settings.
