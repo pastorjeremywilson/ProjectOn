@@ -119,7 +119,6 @@ class GUI(QObject):
 
         # resolve the screen for the GUI and the screen for the display widget from the current screen layout
         self.primary_screen, self.secondary_screen = self.resolve_screens()
-        print(f'primary_screen: {self.primary_screen.name()}, secondary_screen: {self.secondary_screen.name()}')
 
         # watch for screen changes so the windows are repositioned if a monitor is added, removed or made primary
         self.main.app.screenAdded.connect(self.screen_layout_changed)

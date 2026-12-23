@@ -1,0 +1,17 @@
+Wed Aug  5 10:01:26 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file guiElements\widgets\mediaWidget.py, line 1314 in add_scripture_to_service, file dataHandling\parsers.py, line 343 in split_scripture_string
+Wed Aug  5 10:04:15 2026:
+    UNHANDLED EXCEPTION
+    'IndexError'
+    list index out of range
+    file guiElements\widgets\mediaWidget.py, line 1314 in add_scripture_to_service, file dataHandling\parsers.py, line 343 in split_scripture_string
+Wed Sep  9 14:47:14 2026:
+    invalid literal for int() with base 10: '' on line 91 of dataHandling\databaseFunctions.py in .get_all_songs
+Wed Sep  9 14:48:19 2026:
+    UNHANDLED EXCEPTION
+    'TypeError'
+    'int' object is not iterable
+    file __main__.py, line 4 in <module, file core\projectOn.py, line 150 in __init__, file guiElements\gui.py, line 192 in __init__, file guiElements\gui.py, line 491 in add_widgets, file guiElements\widgets\mediaWidget.py, line 46 in __init__, file guiElements\widgets\mediaWidget.py, line 55 in init_components, file guiElements\widgets\mediaWidget.py, line 146 in make_song_tab, file guiElements\widgets\mediaWidget.py, line 624 in populate_song_list

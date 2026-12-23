@@ -99,6 +99,7 @@ class OpenLPImport:
             num_songs = len(result)
             self.progress_bar.setRange(0, num_songs)
             self.progress_bar.setValue(0)
+            connection.close()
 
             for song in result:
                 self.song_label.setText(song[1])
